@@ -6,7 +6,7 @@ workers_dev = true
 
 [vars]
 # Discord application (Developer Portal > your app > OAuth2 > Client ID). Public, not a secret.
-DISCORD_CLIENT_ID = "1553751124475908136"
+DISCORD_CLIENT_ID = "1576985797335187579"
 # The secret goes in with: npx wrangler secret put DISCORD_CLIENT_SECRET
 
 [[d1_databases]]
