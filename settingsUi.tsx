@@ -90,7 +90,7 @@ const TABS: Tab[] = [
         id: "calls", section: "Features", label: "Calls & Overlay", icon: "M15 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-2l5 3V5l-5 3Z",
         groups: [
             { title: "Volume", keys: ["volumeBoost"] },
-            { title: "Streams", keys: ["callAmbient"] },
+            { title: "Streams", keys: ["smoothStream", "callAmbient"] },
             { title: "Overlay over your games", keys: ["overlayShow", "overlayKey", "overlayCorner", "overlayCompact", "overlayToasts", "overlayOpacity"] },
             { title: "Your own sounds", keys: ["sounds"] },
         ],
@@ -394,6 +394,10 @@ const CSS = `
     .dz-set-group { padding: 4px 12px 8px; }
     .dz-presets { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
 }
+.dz-smooth { padding: 4px 0 12px; }
+.dz-smooth-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin-top: 8px; }
+.dz-smooth-state { font-size: 13px; color: var(--text-muted, #aaa); }
+.dz-smooth-state.dz-on { color: var(--dz-accent, #429cff); font-weight: 600; }
 /* Terono's scrollbars, not the browser's white ones: the settings page, its lists and its text boxes */
 .dz-set *, :is([class*="scroller"], [class*="content_"]):has(.dz-set) { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--dz-accent, #429cff) 50%, transparent) transparent; }
 /* Discord's modal body is a sideways scroll box, which keeps the tab list from staying put; clip doesn't */

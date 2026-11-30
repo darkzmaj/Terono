@@ -4,6 +4,9 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { findByPropsLazy, findStoreLazy } from "@webpack";
+import { FluxDispatcher } from "@webpack/common";
+
 import { settings } from "./settings";
 import { streaming } from "./streammode";
 
@@ -113,6 +116,30 @@ export function stopCall() {
     frame = 0;
     for (const g of glows.values()) stopGlow(g);
     glows.clear();
+}
+
+/* ---------- smooth streaming ----------
+   Measured on a real stream: Discord sends a free account's stream at about 4 Mbps whatever the resolution, so 1440p
+   or "source" spreads that over too many pixels and has no headroom when the upload gets busy (ping jumping from 20 to
+   270 ms, dropped frames, freezes, big delay). 1080p at 60 fps was smooth every time and looks sharper at the same
+   bitrate. Packet priority (QoS) asks the router to send Discord's packets first; Discord still has the setting but
+   no longer shows it. Nothing changes until the button is pressed. */
+
+const StreamSettings = findStoreLazy("ApplicationStreamingSettingsStore");
+const MediaEngine = findStoreLazy("MediaEngineStore");
+const AudioActions = findByPropsLazy("setQoS", "setNoiseSuppression");
+
+export function streamState() {
+    let q: { resolution?: number; fps?: number; } = {};
+    let qos = false;
+    try { q = StreamSettings.getState?.() ?? {}; } catch { }
+    try { qos = !!MediaEngine.getQoS?.(); } catch { }
+    return { resolution: q.resolution ?? 0, fps: q.fps ?? 0, qos };
+}
+
+export function smoothStreaming() {
+    FluxDispatcher.dispatch({ type: "STREAM_UPDATE_SETTINGS", preset: 3, resolution: 1080, frameRate: 60 });
+    try { AudioActions.setQoS(true); } catch { /* not on this build: the resolution alone does most of it */ }
 }
 
 export const CALL_CSS = `
