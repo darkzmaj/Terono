@@ -274,7 +274,7 @@ In the **Badges** tab:
 
 - **Terono OG:** everyone who uses Terono between 1.0.0 and 1.1.5 gets this badge automatically, and keeps it.
 - **Connect with Discord** once: Discord asks you to **Authorize**. Terono only gets your user ID. This makes sure only you can change your badges.
-- **Custom badges:** as many as you like: there is always one empty slot, and saving it adds the next. Click **+** to choose any image; it's made 64×64 and still (a GIF keeps its first frame). Give it a name (shown when someone hovers it), optionally a **Glow** or **Outline** in any color, and click **Save**.
+- **Custom badges:** as many as you like: **+ Add badge** opens an empty one. Click **+** to choose any image; it's made 64×64 and still (a GIF keeps its first frame). Give it a name (shown when someone hovers it), optionally a **Glow** or **Outline** in any color, and click **Save**.
 - **Discord badges:** click the ones you want to wear (Nitro and its tenure tiers from Bronze to Opal, Server Booster, HypeSquad, Early Supporter, Gifting tiers from Patron to Legend, every Account Age tier from Seed to Primordial, Orbs Apprentice and more), then **Save Discord badges**. Staff, Partner and Moderator badges aren't available.
 
 Everyone who uses Terono sees your changes right away, on the profile and in Discord's **See all badges** window. People without Terono don't see them at all.
