@@ -25,7 +25,8 @@ const AUTH_KEY = "Terono_badgeAuth";
 const HELLO_KEY = "Terono_badgeHello";
 // changes arrive live; the full list is only downloaded at start, after a reconnect and every few hours
 const REFRESH_MS = 6 * 60 * 60 * 1000;
-export const MAX_CUSTOM = 6;
+// no set number of custom badges: every saved one plus one empty slot (the server takes slots 0-99)
+export const MAX_CUSTOM = 100;
 
 // official-look badges (icons from Discord's own CDN); Discord Staff, Partner and Moderator Programs are left out
 export const OFFICIAL: [key: string, name: string, icon: string][] = [
@@ -445,7 +446,7 @@ function Slot({ index, saved, onSaved }: { index: number; saved?: CustomBadge; o
                 <input type="file" accept="image/*" onChange={e => pick(e.currentTarget.files?.[0])} />
             </label>
             <div className="dz-badge-fields">
-                <input className="dz-badge-name" placeholder={`Badge ${index + 1} name, shown on hover`} maxLength={40} value={d.name} onChange={e => set({ name: e.currentTarget.value })} />
+                <input className="dz-badge-name" placeholder={saved ? "Badge name, shown on hover" : "New badge: its name, shown on hover"} maxLength={40} value={d.name} onChange={e => set({ name: e.currentTarget.value })} />
                 <div className="dz-badge-row">
                     <select value={d.effect} onChange={e => set({ effect: e.currentTarget.value as Draft["effect"] })}>
                         <option value="none">No effect</option>
@@ -454,11 +455,19 @@ function Slot({ index, saved, onSaved }: { index: number; saved?: CustomBadge; o
                     </select>
                     {d.effect !== "none" && <input type="color" value={d.color} onChange={e => set({ color: e.currentTarget.value })} aria-label="Effect color" />}
                     <Button size="small" disabled={busy} onClick={save}>Save</Button>
-                    {(d.preview || d.hash) && <Button size="small" variant="secondary" disabled={busy} onClick={remove}>Remove</Button>}
+                    {(d.preview || d.hash) && <Button size="small" variant="dangerSecondary" disabled={busy} onClick={remove}>Delete</Button>}
                 </div>
             </div>
         </div>
     );
+}
+
+// every saved badge, then one empty slot (the lowest free number) for the next one
+function slotsToShow(custom: CustomBadge[]) {
+    const used = custom.map(c => c.s).sort((a, b) => a - b);
+    let free = 0;
+    while (used.includes(free)) free++;
+    return free < MAX_CUSTOM ? [...used, free] : used;
 }
 
 export function BadgesPanel() {
@@ -509,10 +518,15 @@ export function BadgesPanel() {
             </section>
 
             <section className="dz-set-group">
-                <h3 className="dz-set-group-title">Custom badges ({MAX_CUSTOM} max)</h3>
+                <h3 className="dz-set-group-title">Custom badges</h3>
                 <p className="dz-badge-note">Any image; it's made 64×64 and still (GIFs keep their first frame). Optionally give it a glow or an outline in any color. Everyone with Terono sees them, so keep them friendly.</p>
                 <div className={auth ? "" : "dz-badge-locked"}>
-                    {Array.from({ length: MAX_CUSTOM }, (_, i) => i).map(i => <Slot key={`${i}:${rev}:${mine ? 1 : 0}`} index={i} saved={mine?.custom.find(c => c.s === i)} onSaved={reload} />)}
+                    {slotsToShow(mine?.custom ?? []).map(i => {
+                        const saved = mine?.custom.find(c => c.s === i);
+                        // a row starts over whenever what's saved in it changes: keyed on the saved badge itself (keyed on a
+                        // reload counter, it restarted before the fresh list arrived and showed the old effect or nothing)
+                        return <Slot key={`${i}:${mine ? 1 : 0}:${saved ? `${saved.h}:${saved.e}:${saved.k}:${saved.n}` : "new"}`} index={i} saved={saved} onSaved={reload} />;
+                    })}
                 </div>
             </section>
 

@@ -51,7 +51,7 @@ Nothing to do: Terono updates itself in the background when Discord starts and a
 
 **Wardrobe** (seen by everyone with Terono)
 - Discord's **Nitro profile items, free**: a font, effect (gradient, neon, glow, …) and colors for your name, any **avatar decoration**, **nameplate**, **profile effect** and **profile frame** from Discord's shop, profile card colors and your own **banner** (picture or GIF). Discord draws them itself, in chat, the member list, profiles and calls.
-- **Badges:** the **Terono OG** badge for everyone on 1.0.0 – 1.1.5, up to 6 badges of your own, and Discord's badges (now with the Nitro tenure tiers, Gifting Champion and more).
+- **Badges:** the **Terono OG** badge for everyone on 1.0.0 – 1.1.5, as many badges of your own as you like, and Discord's badges (now with the Nitro tenure tiers, Gifting Champion and more).
 - **People:** give anyone's name your own font and color (only you see it). **Square or rounded profile pictures** for everyone.
 
 **Layout**
