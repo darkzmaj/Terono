@@ -234,6 +234,8 @@ In **Saves**:
 
 In **Calls & Overlay**:
 
+- **Smooth streaming:** one button that streams at 1080p 60 fps and gives Discord's packets priority on your network (a setting Discord still has but no longer shows). A free account's stream gets about 4 Mbps whatever the resolution, so 1080p stays smooth and sharp where 1440p or Source stutter and lag when your upload gets busy. It changes nothing until you press it, and takes effect from your next stream.
+
 - **Ambient mode:** while you watch a stream, its colors glow softly around it, like on YouTube, following the picture live. It plays a tiny copy of the stream, so the stream itself stays as smooth as without it. Everything else in calls is Discord's own.
 - **Volume up to 500%** (on by default): right-click someone in a call, or a stream, and drag the volume past 200%. Nobody's volume changes until you move it. Turning it on or off takes effect after a restart.
 - **Sounds:** pick your own file (MP3, OGG, WAV, M4A, AAC or FLAC, up to 8 MB) for the ringtone, messages, joins and leaves, mute and deafen, push to talk, stream sounds and more. **Play** listens, **Reset** puts Discord's back. The files stay on your PC.

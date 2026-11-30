@@ -6,6 +6,7 @@
 
 import * as DataStore from "@api/DataStore";
 import { definePluginSettings, Settings as PluginSettings, useSettings } from "@api/Settings";
+import { Button } from "@components/Button";
 import { Paragraph } from "@components/Paragraph";
 import { localStorage } from "@utils/localStorage";
 import { OptionType, PluginNative } from "@utils/types";
@@ -13,7 +14,7 @@ import { useEffect, useRef, useState } from "@webpack/common";
 
 import { TERONO_LOGO } from "./assets";
 import { IconSwaps } from "./branding";
-import { applyAmbient } from "./call";
+import { applyAmbient, smoothStreaming, streamState } from "./call";
 import { tc } from "./classes";
 import { MyLookPanel, PeoplePanel } from "./cosmetics";
 import { DECORATION_THEMES, DECORATIONS_CSS, imageToDecoration, ShapeDrawer, startDecorations, stopDecorations } from "./decorations";
@@ -289,6 +290,22 @@ export function applyDvd() {
 /* Louder than Discord allows: Vencord's VolumeBooster, set so the volume sliders go to 500% (2.5 x Discord's 200%).
    It changes Discord's code, so turning it on or off takes effect after the next restart. Terono only turns it off
    again if Terono was the one that turned it on. */
+function SmoothStreamRow() {
+    const [st, setSt] = useState(streamState);
+    const res = st.resolution === 0 ? "Source" : `${st.resolution}p`;
+    const smooth = st.resolution === 1080 && st.fps === 60 && st.qos;
+    return (
+        <div className="dz-smooth">
+            <h3 className="dz-h3">Smooth streaming</h3>
+            <Paragraph>Streams at 1080p 60 fps and gives Discord's packets priority on your network. Tested on a real stream: smooth every time, while 1440p and Source stuttered and lagged whenever the upload got busy (a free account's stream gets about 4 Mbps whatever the resolution). Takes effect from your next stream.</Paragraph>
+            <div className="dz-smooth-row">
+                <span className={`dz-smooth-state${smooth ? " dz-on" : ""}`}>Now: {res} {st.fps} fps · packet priority {st.qos ? "on" : "off"}</span>
+                <Button size="small" disabled={smooth} onClick={() => { smoothStreaming(); setTimeout(() => setSt(streamState()), 300); toast("Smooth streaming is on: 1080p 60 fps with packet priority.", "success"); }}>{smooth ? "On" : "Make streaming smooth"}</Button>
+            </div>
+        </div>
+    );
+}
+
 export function syncVolumeBoost() {
     const vb = PluginSettings.plugins.VolumeBooster as Record<string, any> | undefined;
     if (!vb) return;
@@ -670,6 +687,10 @@ export const settings = definePluginSettings({
     },
 
     /* --- tools --- */
+    smoothStream: {
+        type: OptionType.COMPONENT,
+        component: () => <SmoothStreamRow />,
+    },
     volumeBoost: {
         type: OptionType.BOOLEAN,
         description: "Turn people and streams up to 500% (Discord stops at 200%): right-click someone in a call, or a stream, and drag their volume past 200. Uses Vencord's VolumeBooster; switching it changes after a restart.",
@@ -1348,7 +1369,7 @@ export const settings = definePluginSettings({
 
 // readable names in the settings screen (Vencord would otherwise title-case the keys, e.g. "Bg Media Dim")
 const NAMES: Record<string, string> = {
-    taskbarIcon: "Terono icon on the taskbar", avatarShape: "Profile pictures", namesEverywhere: "Name styles everywhere", volumeBoost: "Volume up to 500%", searchTools: "Search tools", autoRead: "Always mark read at the bottom", blockedButton: "Blocked button on the friends page", shareUsage: "Count me as a Terono user", showAsTerono: "Show me in the Terono user list", autoUpdate: "Update automatically", autoUpdateCheck: "Notify about new versions", openKeybind: "Ctrl + 1 shortcut", bulkMode: "Bulk select with Ctrl", overlayShow: "Terono overlay", overlayKey: "Hotkey", overlayOpacity: "Opacity", overlayCorner: "Corner", overlayCompact: "Only who's talking", overlayToasts: "Messages", callAmbient: "Ambient mode", homeDoubleClick: "Double-click Home: read all",
+    taskbarIcon: "Terono icon on the taskbar", avatarShape: "Profile pictures", namesEverywhere: "Name styles everywhere", smoothStream: "Smooth streaming", volumeBoost: "Volume up to 500%", searchTools: "Search tools", autoRead: "Always mark read at the bottom", blockedButton: "Blocked button on the friends page", shareUsage: "Count me as a Terono user", showAsTerono: "Show me in the Terono user list", autoUpdate: "Update automatically", autoUpdateCheck: "Notify about new versions", openKeybind: "Ctrl + 1 shortcut", bulkMode: "Bulk select with Ctrl", overlayShow: "Terono overlay", overlayKey: "Hotkey", overlayOpacity: "Opacity", overlayCorner: "Corner", overlayCompact: "Only who's talking", overlayToasts: "Messages", callAmbient: "Ambient mode", homeDoubleClick: "Double-click Home: read all",
     accentPreset: "Color preset", voice: "Voice & online", close: "Close button", minimize: "Minimize button", maximize: "Maximize button",
     cardPreset: "Card colors", cardFill: "Fill", cardColor: "Card color", cardColor2: "Gradient end", cardAngle: "Gradient angle", textColor: "Text color",
     customText: "Custom text color", customIcons: "Custom icon color",
