@@ -109,7 +109,7 @@ function play(key: string) {
     if (url) new Audio(url).play().catch(() => { });
 }
 
-/** Settings → Calls & overlay → Sounds */
+/** Settings → Calls & Overlay → Your own sounds */
 export function SoundsPanel() {
     const [have, setHave] = useState<Record<string, boolean>>({});
     const refresh = async () => setHave(Object.fromEntries(await Promise.all(SOUNDS.map(async ([k]) => [k, (await DataStore.get(KEY(k))) instanceof Blob] as const))));

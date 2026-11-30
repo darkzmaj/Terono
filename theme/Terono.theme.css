@@ -3,7 +3,7 @@
  * @author darkzmaj
  * @source https://github.com/darkzmaj/Terono
  * @website https://github.com/darkzmaj/Terono
- * @version 1.2.6
+ * @version 1.2.7
  * @description Fast, customizable Discord theme by darkzmaj. Standalone: no remote theme imports. Pair with the Terono plugin for full customization.
  */
 
@@ -2056,6 +2056,11 @@ html[data-dz-card-fill="gradient"]:root {
        a playing video is drawn by the GPU outside the tile's clipping, so its square corners showed */
     border-radius: var(--radius-md) !important;
 }
+/* profile pictures in call tiles: Discord cuts the circle with an SVG mask, whose edge Chromium draws without smoothing
+   (stair-stepped pixels around the picture); a tile has no status dot to cut out, so a smooth CSS circle does it */
+[data-selenium-video-tile] foreignObject[mask] { mask: none !important; }
+[data-selenium-video-tile] foreignObject img[class*="avatar"] { border-radius: 50% !important; }
+
 /* the speaking ring sits exactly on the tile's edge */
 [data-selenium-video-tile] [class*="border_"] { inset: 0 !important; }
 
@@ -2280,6 +2285,17 @@ html[data-dz-members="left"] :is(.content_f75fb0 > .container_c8ffbb, .content_f
     outline: 2px solid var(--dz-accent, var(--accent-2));
     outline-offset: 2px;
     pointer-events: none;
+}
+
+/* never Discord's pill (the underline when the server list is on top) on hover: its new build animates the pill
+   without the "hovered" class above */
+.guilds__5e434 .listItem__650eb:hover .item__58105 {
+    display: none !important;
+}
+
+/* with the unread ring on, the ring marks unread servers and DMs, so no pill for them either (mention numbers stay) */
+html[data-dz-unread-ring] .guilds__5e434 .item__58105 {
+    display: none !important;
 }
 
 /* round icons (DMs, round server pictures) get a round outline */

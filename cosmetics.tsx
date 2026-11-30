@@ -40,6 +40,13 @@ const FontInfo = findLazy(m => typeof m?.p === "function" && String(m?.a).includ
 const FontClasses = findLazy(m => typeof m === "object" && m !== null && Object.values(m).some(v => typeof v === "string" && /^dnsFont_/.test(v))) as Record<string, string>;
 
 export const NAME_EFFECTS: [number, string][] = [[1, "Solid"], [2, "Gradient"], [3, "Neon"], [4, "Toon"], [5, "Pop"], [6, "Glow"], [7, "Prism"], [8, "Gummy"]];
+// how many colors each effect uses, with Discord's own starting colors (Solid, Toon, Neon and Pop use one; extra
+// colors did nothing, which made the second color picker look broken)
+const EFFECT_COLORS: Record<number, number[]> = {
+    1: [0x429cff], 2: [2797222, 16762000], 3: [6888941], 4: [0xf42098], 5: [1036166], 6: [2797222, 16762000],
+    7: [16683586, 3534206, 16769095, 16731346, 5793266], 8: [15313365, 11132400, 12167150, 12184267],
+};
+const colorCount = (effect: number) => EFFECT_COLORS[effect]?.length ?? 1;
 
 const title = (s: string) => s.toLowerCase().replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
 
@@ -75,7 +82,7 @@ export function setPerson(id: string, look: Look | null) {
 }
 
 export const personLook = (id: string) => people()[id] ?? null;
-// your own look is set in Your profile only: a People entry for yourself would fight it, so it isn't used or listed
+// your own look is set in the Wardrobe only: a People entry for yourself would fight it, so it isn't used or listed
 export const peopleList = () => { const all = people(); delete all[UserStore.getCurrentUser()?.id ?? ""]; return all; };
 
 export function lookOf(id: string): Look | null {
@@ -106,7 +113,9 @@ function userFields(look: Look, rec: any) {
         const effectId = look.x ?? (own.length > 1 ? 2 : 1);
         // Gradient, Prism, Toon and Pop make the text see-through and paint it with the colors: with no colors the
         // name is invisible. Any effect gets the editor's colors then; a font alone (Solid, no color) stays plain.
-        const colors = own.length || effectId === 1 ? own : DEFAULT_NAME_COLORS;
+        // exactly the colors the effect uses: yours first, then Discord's starting ones (a Solid with no color stays plain)
+        const base = EFFECT_COLORS[effectId] ?? DEFAULT_NAME_COLORS;
+        const colors = effectId === 1 && !own.length ? own : base.map((d, i) => own[i] ?? d);
         f.displayNameStyles = { fontId: look.f ?? 11, effectId, colors };
     }
     if (look.d) f.avatarDecorationData = { asset: look.d.a, skuId: look.d.s };
@@ -325,12 +334,92 @@ export function loadCatalog() {
 const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
 const num = (h: string) => parseInt(h.slice(1), 16);
 
+/* ================= Wardrobe =================
+   Discord's avatar decorations, nameplates, profile effects and frames as a picture grid: one tab per kind, a search, the
+   shop's categories as chips, and a preview card. Hovering an item shows it on your real profile right away (and on the
+   card here); clicking picks it. Only 120 tiles are drawn at a time, with lazy pictures, so long lists stay fast. */
+
+const KINDS: [Item["kind"], string][] = [["deco", "Decoration"], ["plate", "Nameplate"], ["effect", "Effect"], ["frame", "Frame"]];
+const PAGE_TILES = 120;
+
+function Wardrobe({ shop, look, me, onChoose, onPreview, known }: {
+    shop: Item[]; look: Look; me: any; known(sku: string): Item | undefined;
+    onChoose(kind: Item["kind"], sku: string): void; onPreview(kind: Item["kind"], sku: string | null): void;
+}) {
+    const [kind, setKind] = useState<Item["kind"]>("deco");
+    const [q, setQ] = useState("");
+    const [cat, setCat] = useState("");
+    const [limit, setLimit] = useState(PAGE_TILES);
+    const [hover, setHover] = useState<string | null>(null);
+    useEffect(() => { setCat(""); setLimit(PAGE_TILES); setHover(null); }, [kind]);
+    useEffect(() => setLimit(PAGE_TILES), [q, cat]);
+
+    const chosen = kind === "deco" ? look.d?.s : kind === "plate" ? look.n?.s : kind === "effect" ? look.e : look.r;
+    const items = useMemo(() => shop.filter(i => i.kind === kind), [shop, kind]);
+    const cats = useMemo(() => [...new Set(items.map(i => i.category))], [items]);
+    const w = q.trim().toLowerCase();
+    const shown = useMemo(() => items.filter(i => (!cat || i.category === cat) && (!w || `${i.name} ${i.category}`.toLowerCase().includes(w))), [items, cat, w]);
+    const showing = hover ?? chosen ?? "";
+    const showItem = showing ? shop.find(i => i.sku === showing && i.kind === kind) ?? known(showing) : undefined;
+    const avatar = me?.getAvatarURL?.(undefined, 160) ?? "";
+
+    const enter = (sku: string) => { setHover(sku); onPreview(kind, sku); };
+    const leave = () => { setHover(null); onPreview(kind, null); };
+
+    return (
+        <div className="dz-wr">
+            <div className="dz-wr-tabs" role="tablist">
+                {KINDS.map(([k, label]) => (
+                    <button key={k} role="tab" aria-selected={k === kind} className={`dz-chip ${k === kind ? "dz-on" : ""}`} onClick={() => setKind(k)}>{label}</button>
+                ))}
+            </div>
+
+            <div className="dz-wr-top">
+                <div className={`dz-wr-card dz-wr-card-${kind}`}>
+                    {kind === "plate" && showItem?.img && <img className="dz-wr-plate" src={showItem.img} alt="" />}
+                    <div className="dz-wr-avatar">
+                        <img src={avatar} alt="" />
+                        {kind === "deco" && showItem?.img && <img className="dz-wr-deco" src={showItem.img} alt="" />}
+                    </div>
+                    {(kind === "effect" || kind === "frame") && showItem?.img && <img className="dz-wr-fx" src={showItem.img} alt="" />}
+                    <div className="dz-wr-name">
+                        <b>{showItem?.name ?? "None"}</b>
+                        <small>{hover ? "Previewing: also shown on your real profile" : chosen ? "You're wearing this" : "Nothing chosen"}</small>
+                    </div>
+                    {chosen && !hover && <Button size="small" variant="secondary" onClick={() => onChoose(kind, "")}>Take off</Button>}
+                </div>
+                <div className="dz-wr-find">
+                    <input className="dz-input" placeholder={shop.length ? `Search ${items.length} ${KINDS.find(k => k[0] === kind)![1].toLowerCase()}s` : "Loading Discord's shop…"} value={q} onChange={e => setQ(e.currentTarget.value)} />
+                    {cats.length > 1 && (
+                        <div className="dz-wr-cats">
+                            <button className={`dz-chip ${!cat ? "dz-on" : ""}`} onClick={() => setCat("")}>All</button>
+                            {cats.map(c => <button key={c} className={`dz-chip ${cat === c ? "dz-on" : ""}`} onClick={() => setCat(c)}>{c}</button>)}
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            <div className="dz-wr-grid" onMouseLeave={leave}>
+                {shown.slice(0, limit).map(i => (
+                    <button key={i.sku} className={`dz-wr-tile${i.sku === chosen ? " dz-wr-on" : ""}`} title={`${i.name} · ${i.category}`}
+                        onMouseEnter={() => enter(i.sku)} onFocus={() => enter(i.sku)} onClick={() => { onChoose(kind, i.sku); setHover(null); }}>
+                        <span className="dz-wr-pic">{i.img ? <img src={i.img} alt="" loading="lazy" decoding="async" /> : null}</span>
+                        <span className="dz-wr-label">{i.name}</span>
+                    </button>
+                ))}
+                {shop.length > 0 && !shown.length && <p className="dz-look-note">Nothing matches.</p>}
+            </div>
+            {shown.length > limit && <Button size="small" variant="secondary" onClick={() => setLimit(l => l + PAGE_TILES)}>Show more ({shown.length - limit} left)</Button>}
+        </div>
+    );
+}
+
 /** Font, effect and colors for a name (yours, or someone's in People). */
 export function NameStyleEditor({ look, onChange, sample }: { look: Look; onChange(l: Look): void; sample: string; }) {
     const fonts = useMemo(nameFonts, []);
     const colors = look.c ?? [];
     const effect = look.x ?? (colors.length > 1 ? 2 : 1);
-    const multi = effect !== 1;
+    const count = colorCount(effect);
     const setColors = (c: number[]) => onChange({ ...look, c });
     return (
         <div className="dz-name-ed">
@@ -342,15 +431,23 @@ export function NameStyleEditor({ look, onChange, sample }: { look: Look; onChan
             <div className="dz-look-row">
                 <label>Effect</label>
                 <Dropdown ariaLabel="Name effect" value={String(effect)}
-                    // an effect saves the colors shown with it, so what you see here is what everyone gets
-                    onChange={v => onChange({ ...look, x: Number(v), c: colors.length || v === "1" ? colors : DEFAULT_NAME_COLORS })}
+                    // the effect gets exactly as many colors as it uses: yours first, then Discord's starting ones
+                    onChange={v => {
+                        const x = Number(v), base = EFFECT_COLORS[x] ?? [0x429cff];
+                        onChange({ ...look, x, c: base.map((d, i) => colors[i] ?? d) });
+                    }}
                     options={NAME_EFFECTS.map(([v, n]): DdOption => ({ value: String(v), label: n }))} />
             </div>
             <div className="dz-look-row">
                 <label>Colors</label>
-                {(multi ? [0, 1] : [0]).map(i => (
-                    <input key={i} type="color" className="dz-color" value={hex(colors[i] ?? (i ? 0x9b6dff : 0x429cff))}
-                        onChange={e => { const c = [...colors]; c[i] = num(e.currentTarget.value); if (!multi) c.length = 1; else if (c[0] == null) c[0] = 0x429cff; setColors(c); }} />
+                {Array.from({ length: count }, (_, i) => (
+                    <input key={`${effect}-${i}`} type="color" className="dz-color" aria-label={`Color ${i + 1}`} value={hex(colors[i] ?? (EFFECT_COLORS[effect]?.[i] ?? 0x429cff))}
+                        onChange={e => {
+                            const base = EFFECT_COLORS[effect] ?? [0x429cff];
+                            const c = base.map((d, j) => colors[j] ?? d);
+                            c[i] = num(e.currentTarget.value);
+                            setColors(c);
+                        }} />
                 ))}
                 {colors.length > 0 && <Button size="small" variant="secondary" onClick={() => setColors([])}>No color</Button>}
             </div>
@@ -546,14 +643,6 @@ export function MyLookPanel() {
     };
     const clear = (...keys: (keyof Look)[]) => { const l = { ...latest.current }; for (const k of keys) delete l[k]; set(l); };
 
-    // the shop as dropdown options, with the chosen item listed even when it's no longer in the shop
-    const pickOptions = (kind: Item["kind"], sku?: string): DdOption[] => {
-        const items = shop.filter(i => i.kind === kind);
-        const opts: DdOption[] = [{ value: "", label: "None", img: "" }];
-        if (sku && !items.some(i => i.sku === sku)) opts.push({ value: sku, label: known(sku)?.name ?? "Chosen", img: shopImg(sku) ?? "" });
-        for (const i of items) opts.push({ value: i.sku, label: i.name, sub: i.category, img: i.img ?? "", group: undefined });
-        return opts;
-    };
     // the look with one item swapped (or removed): for picking, and for previewing what's hovered before picking
     const withItem = (base: Look, kind: Item["kind"], sku: string): Look | null => {
         const key = kind === "deco" ? "d" : kind === "plate" ? "n" : kind === "effect" ? "e" : "r";
@@ -588,7 +677,7 @@ export function MyLookPanel() {
     if (auth === false) return (
         <section className="dz-set-group">
             <h3 className="dz-set-group-title">Connect once</h3>
-            <p className="dz-look-note">Your profile look is shown to everyone with Terono. To make sure only you can change yours, connect once: Discord asks you to <b>Authorize</b>, and Terono only gets your user ID.</p>
+            <p className="dz-look-note">Your Wardrobe is shown to everyone with Terono. To make sure only you can change yours, connect once: Discord asks you to <b>Authorize</b>, and Terono only gets your user ID.</p>
             <div className="dz-look-actions"><Button onClick={async () => setAuth(await authorize())}>Connect with Discord</Button></div>
         </section>
     );
@@ -604,13 +693,8 @@ export function MyLookPanel() {
             </section>
 
             <section className="dz-set-group">
-                <h3 className="dz-set-group-title">Avatar, nameplate, effect and frame</h3>
-                {([["deco", "Decoration", look.d?.s], ["plate", "Nameplate", look.n?.s], ["effect", "Effect", look.e], ["frame", "Frame", look.r]] as [Item["kind"], string, string | undefined][]).map(([kind, label, sku]) => (
-                    <div key={kind} className="dz-look-row">
-                        <label>{label}</label>
-                        <Dropdown ariaLabel={label} value={sku ?? ""} onChange={v => choose(kind, v)} onPreview={v => preview(kind, v)} placeholder={shop.length ? "None" : "Loading Discord's shop…"} options={pickOptions(kind, sku)} />
-                    </div>
-                ))}
+                <h3 className="dz-set-group-title">Wardrobe</h3>
+                <Wardrobe shop={shop} look={look} me={me} onChoose={choose} onPreview={preview} known={known} />
             </section>
 
             <section className="dz-set-group">
@@ -690,7 +774,7 @@ export function PeoplePanel() {
 }
 
 export const personMenu: NavContextMenuPatchCallback = (children, { user }: { user?: { id: string; }; }) => {
-    // your own name style lives in Settings -> Your profile
+    // your own name style lives in Settings -> Wardrobe
     if (!user?.id || user.id === UserStore.getCurrentUser()?.id) return;
     children.push(
         <Menu.MenuItem id="dz-name-style" key="dz-name-style" label="Name style…" action={() => openPersonEditor(user.id)} />
@@ -714,6 +798,36 @@ html[data-dz-avatars="square"] img[class*="avatar"]:not(foreignObject img) { bor
 `;
 
 export const COSMETICS_CSS = DD_CSS + `
+.dz-wr { display: flex; flex-direction: column; gap: 12px; }
+.dz-wr-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.dz-wr-top { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
+.dz-wr-card { position: relative; flex: 0 0 220px; min-height: 150px; box-sizing: border-box; padding: 14px; border-radius: 14px; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center;
+    background: color-mix(in srgb, var(--dz-text, #f1f2f4) 5%, transparent); border: 1px solid color-mix(in srgb, var(--dz-text, #f1f2f4) 9%, transparent); }
+.dz-wr-avatar { position: relative; width: 72px; height: 72px; z-index: 1; }
+.dz-wr-avatar > img:first-child { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.dz-wr-deco { position: absolute; inset: -10%; width: 120%; height: 120%; pointer-events: none; }
+.dz-wr-plate { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .9; }
+.dz-wr-fx { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .85; pointer-events: none; }
+.dz-wr-name { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 2px; color: var(--text-default, #fff); }
+.dz-wr-name b { font-size: 14px; }
+.dz-wr-name small { font-size: 11px; color: var(--text-muted, #aaa); }
+.dz-wr-card .dz-wr-name small { text-shadow: 0 1px 2px rgb(0 0 0 / 60%); }
+.dz-wr-find { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.dz-wr-find .dz-input { width: 100%; }
+.dz-wr-cats { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--dz-accent, #429cff) 50%, transparent) transparent; }
+.dz-wr-cats .dz-chip { flex: none; white-space: nowrap; }
+.dz-wr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; max-height: 420px; overflow-y: auto; padding: 2px;
+    scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--dz-accent, #429cff) 50%, transparent) transparent; contain: content; }
+.dz-wr-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 6px; border-radius: 12px; cursor: pointer; font: inherit;
+    color: var(--text-default, #fff); background: color-mix(in srgb, var(--dz-text, #f1f2f4) 4%, transparent); border: 1px solid transparent;
+    transition: border-color 120ms ease, background 120ms ease; content-visibility: auto; contain-intrinsic-size: 92px 110px; }
+.dz-wr-tile:hover, .dz-wr-tile:focus-visible { background: color-mix(in srgb, var(--dz-accent, #429cff) 12%, transparent); border-color: color-mix(in srgb, var(--dz-accent, #429cff) 45%, transparent); outline: none; }
+.dz-wr-on { border-color: var(--dz-accent, #429cff); background: color-mix(in srgb, var(--dz-accent, #429cff) 16%, transparent); }
+.dz-wr-pic { display: grid; place-items: center; width: 64px; height: 64px; }
+.dz-wr-pic img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.dz-wr-label { width: 100%; font-size: 11px; line-height: 1.25; text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .dz-look-status { margin-right: auto; font-size: 13px; color: var(--text-muted, #aaa); }
 .dz-look-status.dz-look-saving { color: var(--dz-accent, #429cff); }
 .dz-look-status.dz-look-error { color: #ed4245; }
