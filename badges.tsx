@@ -462,12 +462,12 @@ function Slot({ index, saved, onSaved }: { index: number; saved?: CustomBadge; o
     );
 }
 
-// every saved badge, then one empty slot (the lowest free number) for the next one
-function slotsToShow(custom: CustomBadge[]) {
+// every saved badge, plus an empty one (the lowest free number) when adding, or when there are none yet
+function slotsToShow(custom: CustomBadge[], adding: boolean) {
     const used = custom.map(c => c.s).sort((a, b) => a - b);
     let free = 0;
     while (used.includes(free)) free++;
-    return free < MAX_CUSTOM ? [...used, free] : used;
+    return (adding || !used.length) && free < MAX_CUSTOM ? [...used, free] : used;
 }
 
 export function BadgesPanel() {
@@ -475,6 +475,7 @@ export function BadgesPanel() {
     const [mine, setMine] = useState<{ og: boolean; official: string[]; custom: CustomBadge[]; } | null>(null);
     const [official, setOfficial] = useState<string[]>([]);
     const [rev, setRev] = useState(0);
+    const [adding, setAdding] = useState(false);
     const me = UserStore.getCurrentUser();
 
     useEffect(() => { getAuth().then(setAuth); }, [rev]);
@@ -486,7 +487,7 @@ export function BadgesPanel() {
     if (!badgesReady()) return <p className="dz-badge-note">Badges aren't switched on in this build yet.</p>;
 
     const og = !!list[me?.id]?.o || !!mine?.og;
-    const reload = () => { setRev(r => r + 1); refresh(true); };
+    const reload = () => { setAdding(false); setRev(r => r + 1); refresh(true); };
 
     async function saveOfficial() {
         try {
@@ -521,12 +522,16 @@ export function BadgesPanel() {
                 <h3 className="dz-set-group-title">Custom badges</h3>
                 <p className="dz-badge-note">Any image; it's made 64×64 and still (GIFs keep their first frame). Optionally give it a glow or an outline in any color. Everyone with Terono sees them, so keep them friendly.</p>
                 <div className={auth ? "" : "dz-badge-locked"}>
-                    {slotsToShow(mine?.custom ?? []).map(i => {
+                    {slotsToShow(mine?.custom ?? [], adding).map(i => {
                         const saved = mine?.custom.find(c => c.s === i);
                         // a row starts over whenever what's saved in it changes: keyed on the saved badge itself (keyed on a
                         // reload counter, it restarted before the fresh list arrived and showed the old effect or nothing)
                         return <Slot key={`${i}:${mine ? 1 : 0}:${saved ? `${saved.h}:${saved.e}:${saved.k}:${saved.n}` : "new"}`} index={i} saved={saved} onSaved={reload} />;
                     })}
+                    {!!mine?.custom.length && !adding && (mine.custom.length < MAX_CUSTOM) && (
+                        <Button size="small" className="dz-badge-add" onClick={() => setAdding(true)}>+ Add badge</Button>
+                    )}
+                    {adding && <Button size="small" variant="secondary" className="dz-badge-add" onClick={() => setAdding(false)}>Cancel</Button>}
                 </div>
             </section>
 
@@ -552,6 +557,7 @@ export function BadgesPanel() {
 }
 
 export const BADGES_CSS = `
+.dz-badge-add { margin-top: 10px; }
 .dz-badges { display: flex; flex-direction: column; gap: 14px; }
 .dz-badge-note { margin: 4px 0 10px; font-size: 13px; line-height: 1.4; color: var(--text-muted, #aaa); }
 .dz-badge-og { display: flex; align-items: center; gap: 14px; padding: 6px 0 10px; }
