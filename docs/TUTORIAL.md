@@ -109,10 +109,10 @@ Either:
 
 At the top is a **search box**: type anything ("border", "font", "translate", a plugin's name) to find every setting and plugin that matches, wherever it is. On the left is the menu:
 
-- **Look:** Presets, Colors, Panels & background, Font & logo, Layout
-- **You:** Your profile, Badges, People & avatars
-- **Features:** Calls & overlay, Tools, Plugins
-- **Terono:** Profiles & sharing, System (troubleshooting, performance, updates)
+- **Look:** Presets, Appearance (colors, font & logo, decorations), Panels & background, Layout
+- **You:** Wardrobe, Badges, People & avatars
+- **Features:** Calls & Overlay, Tools, Plugins
+- **Terono:** Saves, System (troubleshooting, performance, updates)
 
 Every change shows up straight away; there's nothing to save or restart.
 
@@ -137,7 +137,7 @@ The **Presets** tab has 17 complete looks: **Default** (normal Discord: panels j
 
 Your logo, menus, chat bar buttons, translate and performance settings are never touched by a preset. To keep your current look, save it under **Profiles** before applying one.
 
-### Colors
+### Colors (in Appearance)
 
 - **Color preset:** Blue, Red, Purple, Green, Pink or Orange, or use the **Primary color** picker under it for any color. It's used for buttons, links, mentions, selection and glow.
 - **Text:** turn on **Custom text color** and pick any **Text color**. Muted text (descriptions, timestamps) is made from it automatically.
@@ -190,7 +190,7 @@ You can combine them freely. For example, Server list **Right** + Channel list s
 - **Member list:** **Role count** as `Role (1)`, `Role · 1`, `Role [1]`, `Role 1`, `Role — 1`, no count, or **Custom**. With Custom, write your own text in **Custom role count**; `%users%` is replaced with the number (e.g. `• %users% online`).
 - **Activities:** turn off **Show activities** to hide *Start an Activity* everywhere: voice panel, call buttons and call grid.
 
-### Font & Logo
+### Font & Logo (in Appearance)
 
 - **Font:** a dropdown with 82 fonts, each shown in its own style, in groups (Clean, Rounded, Geometric, Serif, Display, Handwritten, Mono, Cyberpunk, Old style, Western); type to search. **Your own font file** uses a `.ttf`, `.otf`, `.woff` or `.woff2` file.
 - **Home logo:** the Terono logo sits on the Home button by default. Set **Logo source** to **URL** and paste a **Logo link**, or to **File** and upload an image. **Logo size** makes it bigger or smaller; an empty link brings the Terono logo back.
@@ -201,7 +201,7 @@ You can combine them freely. For example, Server list **Right** + Channel list s
 
 ## 6. Save looks as profiles and share them
 
-In **Profiles & sharing**:
+In **Saves**:
 
 1. Set everything up the way you like.
 2. Type a name and choose **what to include**: Everything, Look only, Layout only, Features only, or **Pick sections…** (colors, panels, embeds, background, font, logo, layout, header, chat, calls, overlay, tools, menus, translate). Click **Save**.
@@ -225,14 +225,14 @@ In **Profiles & sharing**:
 - **Tools → Shortcuts:**
   - **Bulk select with Ctrl:** hold **Ctrl** and click servers, DMs or friends to select several (they get a colored outline). Then **right-click any of them**: it's Discord's normal menu with *For all N servers* on top, and whatever you pick (mark as read, mute for a time, notification settings, hide muted channels, leave, close DM, remove friend, block, …) is done to all of them. Leaving, removing and blocking ask once for all. **Esc** clears the selection.
   - **Double-click Home: read all** marks every server and DM as read.
-- **Calls & overlay → Terono overlay (beta):** a see-through panel, drawn in your Terono look (colors, glass, corners, font), over your games and other apps (windowed or borderless; desktop app only). It shows the call you're in with who's talking, muted or streaming, and pops up DMs and messages that mention you. Clicks go through it to your game, and it hides while Discord itself is in front. Press the **Hotkey** (Ctrl + Shift + O by default) to make it clickable: **Mute**, **Deafen**, **Open** (Discord at that call) and **Leave**, or click a message to open it in Discord. Press the hotkey again or **Esc** to go back to your game. Pick its **Corner**, **Only who's talking**, **Messages** on or off and **Opacity**; **Only when I press the hotkey** keeps it hidden until you call it up.
+- **Calls & Overlay → Overlay over your games (beta):** a see-through panel, drawn in your Terono look (colors, glass, corners, font), over your games and other apps (windowed or borderless; desktop app only). It shows the call you're in with who's talking, muted or streaming, and pops up DMs and messages that mention you. Clicks go through it to your game, and it hides while Discord itself is in front. Press the **Hotkey** (Ctrl + Shift + O by default) to make it clickable: **Mute**, **Deafen**, **Open** (Discord at that call) and **Leave**, or click a message to open it in Discord. Press the hotkey again or **Esc** to go back to your game. Pick its **Corner**, **Only who's talking**, **Messages** on or off and **Opacity**; **Only when I press the hotkey** keeps it hidden until you call it up.
 - **Plugins tab:** every Vencord plugin in one list, sorted into categories (Chat & messages, Images, GIFs & video, Voice & calls, People & profiles, Servers & roles, and more). Find one with the search box at the top of the settings, or pick a category, **Recommended** (the ones that go best with Terono) or **On**. Switches react straight away, and ⚙ opens a plugin's settings. Plugins that change Discord's own code need a restart: they get a **Restart to apply** tag and are listed in the Updates box at the top of the Plugins page, with a **Restart Discord** button.
 
 ### Calls
 
 > **Beta:** ambient mode and the Terono overlay work well but are still new. Found something? Send a report (see [Troubleshooting](#9-troubleshooting)).
 
-In **Calls & overlay**:
+In **Calls & Overlay**:
 
 - **Ambient mode:** while you watch a stream, its colors glow softly around it, like on YouTube, following the picture live. It plays a tiny copy of the stream, so the stream itself stays as smooth as without it. Everything else in calls is Discord's own.
 - **Volume up to 500%** (on by default): right-click someone in a call, or a stream, and drag the volume past 200%. Nobody's volume changes until you move it. Turning it on or off takes effect after a restart.
@@ -240,7 +240,7 @@ In **Calls & overlay**:
 
 ### Decorations
 
-In **Decorations** (Look): Christmas, Halloween, winter, autumn, Easter, summer, birthday, April Fools, or your own particles.
+In **Appearance → Decorations**: Christmas, Halloween, winter, autumn, Easter, summer, birthday, April Fools, or your own particles.
 
 - They're drawn in front of the panels but never block a click. Frost, cobwebs, icicles and lights stay on your DM list, your profile panel, the chat's corners and the top of the window; the snowman, tree and pumpkins fade to see-through when you point at them.
 - **Christmas:** snow that piles up on the panels and at their bottoms, which you sweep off with the mouse; blinking lights; garland, ornaments, frost and a snowman. **Halloween:** cobwebs, glowing pumpkins, dead trees, bats and a spider that runs off when the mouse comes close. Autumn leaves pile up too.
@@ -248,9 +248,9 @@ In **Decorations** (Look): Christmas, Halloween, winter, autumn, Easter, summer,
 - **Your own particles:** draw a shape or pick a picture, then set its color, direction and spin.
 - It all runs off Discord's main thread and pauses whenever Discord is in the background.
 
-### Your profile (everyone with Terono sees it)
+### Wardrobe (everyone with Terono sees it)
 
-In **Your profile** (connect with Discord once, like for badges):
+In **Wardrobe** (connect with Discord once, like for badges): pick decorations, nameplates, effects and frames from a picture grid with a search and Discord's categories; hovering one shows it on your profile right away, clicking wears it.
 
 - **Your name:** a **font** (each shown with your name in it), an **effect** (Solid, Gradient, Neon, Toon, Pop, Glow, Prism, Gummy) and one or two **colors**.
 - **Decoration**, **Nameplate**, **Effect**, **Frame:** a dropdown each with Discord's whole shop, with pictures; type to search by name or collection. **None** removes it.
@@ -266,7 +266,7 @@ Everything applies the moment you change it: on your own name, avatar and profil
 
 ### Your own icons
 
-Under **Font & logo → Your own pictures for Discord's buttons**: click **Change** under Friends, Shop, Nitro, Add a Server, Discover, Microphone, Headphones, User settings, Inbox, Help, Pinned messages or Member list and pick any picture. **Reset** brings the normal icon back. For any other button, type its name as shown when you hover it (e.g. `Start Video Call`) and click **Choose picture**.
+Under **Appearance → Your own pictures for Discord's buttons**: click **Change** under Friends, Shop, Nitro, Add a Server, Discover, Microphone, Headphones, User settings, Inbox, Help, Pinned messages or Member list and pick any picture. **Reset** brings the normal icon back. For any other button, type its name as shown when you hover it (e.g. `Start Video Call`) and click **Choose picture**.
 
 ### Badges
 

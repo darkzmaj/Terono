@@ -49,7 +49,7 @@ Nothing to do: Terono updates itself in the background when Discord starts and a
 - **Decorations** in front of everything, never in the way: Christmas (snow that piles up on the panels and their floors and that you sweep off with the mouse, blinking lights, garland, ornaments, a snowman), Halloween (cobwebs, glowing pumpkins, dead trees, bats, a spider), winter, autumn, Easter, summer, birthday and April Fools, or **your own particles** (draw a shape or use a picture; speed, size, amount, colors, direction). Drawn off Discord's main thread, so it stays smooth.
 - **82 fonts** in 10 styles (new: Cyberpunk, Old style and Western) with a search, or your own font file. Your own home logo and your own pictures for Discord's icons.
 
-**Your profile** (seen by everyone with Terono)
+**Wardrobe** (seen by everyone with Terono)
 - Discord's **Nitro profile items, free**: a font, effect (gradient, neon, glow, …) and colors for your name, any **avatar decoration**, **nameplate**, **profile effect** and **profile frame** from Discord's shop, profile card colors and your own **banner** (picture or GIF). Discord draws them itself, in chat, the member list, profiles and calls.
 - **Badges:** the **Terono OG** badge for everyone on 1.0.0 – 1.1.5, up to 6 badges of your own, and Discord's badges (now with the Nitro tenure tiers, Gifting Champion and more).
 - **People:** give anyone's name your own font and color (only you see it). **Square or rounded profile pictures** for everyone.
@@ -60,7 +60,7 @@ Nothing to do: Terono updates itself in the background when Discord starts and a
 - Channel header: name, buttons and search anywhere; hide any button.
 - Messages: yours on the right and others on the left, or the other way round.
 
-**Calls & overlay** *(beta)*
+**Calls & Overlay** *(beta)*
 - **Ambient mode:** the colors of the stream you watch glow softly around it, like on YouTube, without slowing the stream.
 - **Volume up to 500%** for people and streams (on by default; drag past 200%).
 - **Your own sounds:** ringtone, message, join and leave, mute, stream sounds and more, from files on your PC.

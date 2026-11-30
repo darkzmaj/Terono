@@ -107,6 +107,13 @@ function snapshot(name: string, groups: string[]): Profile {
     return { name, groups, settings: data, logo };
 }
 
+// the save you're using: every setting it holds matches what's set now
+function inUse(p: Profile) {
+    const store = settings.store as Record<string, unknown>;
+    const keys = Object.keys(p.settings);
+    return keys.length > 0 && keys.every(k => JSON.stringify(store[k]) === JSON.stringify(p.settings[k]));
+}
+
 async function applyProfile(p: Profile) {
     const store = settings.store as Record<string, unknown>;
     for (const [k, v] of Object.entries(p.settings)) {
@@ -179,6 +186,19 @@ function resetAll() {
 
 const groupsLabel = (p: Profile) => p.groups.length === Object.keys(GROUPS).length ? "Everything" : p.groups.map(g => GROUPS[g]?.label).filter(Boolean).join(", ") || "Custom";
 
+const ICON_SHARE = "M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13";
+const ICON_DOWNLOAD = "M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14";
+const ICON_BIN = "M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5";
+
+function IconButton({ label, icon, onClick, disabled, danger, confirm }: { label: string; icon: string; onClick(): void; disabled?: boolean; danger?: boolean; confirm?: boolean; }) {
+    return (
+        <button type="button" className={`dz-icon-btn${danger ? " dz-icon-danger" : ""}${confirm ? " dz-icon-confirm" : ""}`} aria-label={label} title={label} disabled={disabled} onClick={onClick}>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d={icon} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            {confirm && <span>Delete?</span>}
+        </button>
+    );
+}
+
 export function ProfilesPanel() {
     const [profiles, setProfiles] = useState<Profile[]>([]);
     const [name, setName] = useState("");
@@ -235,7 +255,7 @@ export function ProfilesPanel() {
             const { code: c, droppedLogo } = await shareProfile(p);
             setShared(s => ({ ...s, [p.name]: c }));
             await copyToClipboard(showCode(c));
-            toast(`Code copied${droppedLogo ? " (the uploaded logo is too big to share)" : ""}. Anyone can paste it in Terono → Profiles.`, "success");
+            toast(`Code copied${droppedLogo ? " (the uploaded logo is too big to share)" : ""}. Anyone can paste it in Terono → Saves.`, "success");
         } catch (e) {
             toast(`Couldn't share: ${e instanceof Error ? e.message : e}`, "failure");
         }
@@ -255,21 +275,20 @@ export function ProfilesPanel() {
 
     const shown = profiles.filter(p => !filter || (filter in GROUPS ? p.groups.includes(filter) : true));
 
+    const [sure, setSure] = useState("");
+    const askDelete = (p: Profile) => {
+        if (sure !== p.name) { setSure(p.name); setTimeout(() => setSure(x => x === p.name ? "" : x), 3000); return; }
+        setSure("");
+        void persist(profiles.filter(x => x !== p));
+        toast(`Deleted “${p.name}”.`, "success");
+    };
+
     return (
         <div className="dz-profiles">
             <section className="dz-set-group">
-                <h3 className="dz-set-group-title">Load a shared profile</h3>
-                <div className="dz-prof-row">
-                    <input className="dz-input dz-grow" placeholder="Paste a code, like a//$//K//…" value={code} onChange={e => setCode(e.currentTarget.value)} />
-                    <Button size="small" disabled={!badgesReady() || !looksLikeCode(code)} onClick={() => load(true)}>Load & apply</Button>
-                    <Button size="small" variant="secondary" disabled={!badgesReady() || !looksLikeCode(code)} onClick={() => load(false)}>Only add</Button>
-                </div>
-            </section>
-
-            <section className="dz-set-group">
                 <h3 className="dz-set-group-title">Save what you have now</h3>
                 <div className="dz-prof-row">
-                    <input className="dz-input dz-grow" value={name} onChange={e => setName(e.currentTarget.value)} placeholder="Profile name, e.g. Night blue" maxLength={60} />
+                    <input className="dz-input dz-grow" value={name} onChange={e => setName(e.currentTarget.value)} onKeyDown={e => { if (e.key === "Enter") void save(); }} placeholder="Name, e.g. Night blue" maxLength={60} />
                     <select className="dz-input" value={kind} onChange={e => pickKind(e.currentTarget.value)} aria-label="What to include">
                         {Object.entries(KINDS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
                     </select>
@@ -287,41 +306,82 @@ export function ProfilesPanel() {
 
             <section className="dz-set-group">
                 <div className="dz-prof-head">
-                    <h3 className="dz-set-group-title">Your profiles</h3>
+                    <h3 className="dz-set-group-title">Your saves{profiles.length ? ` · ${profiles.length}` : ""}</h3>
                     {profiles.length > 1 && (
-                        <select className="dz-input" value={filter} onChange={e => setFilter(e.currentTarget.value)} aria-label="Show profiles with">
-                            <option value="">All profiles</option>
+                        <select className="dz-input dz-prof-filter" value={filter} onChange={e => setFilter(e.currentTarget.value)} aria-label="Show saves with">
+                            <option value="">All</option>
                             {Object.entries(GROUPS).map(([id, g]) => <option key={id} value={id}>With {g.label.toLowerCase()}</option>)}
                         </select>
                     )}
                 </div>
-                {shown.length === 0 && <p className="dz-look-note">{profiles.length ? "None with that." : "None yet: save one above or load a code."}</p>}
-                {shown.map(p => (
-                    <div key={p.name} className="dz-prof">
-                        <div className="dz-prof-text">
-                            <b>{p.name}</b>
-                            <span>{groupsLabel(p)}</span>
-                            {shared[p.name] && <code className="dz-prof-code" title="Click to copy" onClick={() => { copyToClipboard(showCode(shared[p.name])); toast("Copied.", "success"); }}>{showCode(shared[p.name])}</code>}
+                {shown.length === 0 && <p className="dz-look-note">{profiles.length ? "None with that." : "Nothing saved yet: save your look above, or load a code below."}</p>}
+                <div className="dz-saves">
+                    {shown.map(p => (
+                        <div key={p.name} className={`dz-save${inUse(p) ? " dz-save-on" : ""}`}>
+                            <div className="dz-save-text">
+                                <b>{p.name}{inUse(p) && <em className="dz-save-tag">In use</em>}</b>
+                                <span>{groupsLabel(p)}</span>
+                                {shared[p.name] && <code className="dz-prof-code" title="Click to copy" onClick={() => { copyToClipboard(showCode(shared[p.name])); toast("Copied.", "success"); }}>{showCode(shared[p.name])}</code>}
+                            </div>
+                            <div className="dz-save-actions">
+                            <Button size="small" onClick={() => applyProfile(p)}>Apply</Button>
+                            <IconButton label="Share as a code" icon={ICON_SHARE} disabled={!badgesReady()} onClick={() => share(p)} />
+                            <IconButton label="Download as a file" icon={ICON_DOWNLOAD} onClick={() => exportProfile(p)} />
+                            <IconButton label={sure === p.name ? "Click again to delete" : "Delete"} icon={ICON_BIN} danger confirm={sure === p.name} onClick={() => askDelete(p)} />
+                            </div>
                         </div>
-                        <Button size="small" onClick={() => applyProfile(p)}>Apply</Button>
-                        <Button size="small" variant="secondary" disabled={!badgesReady()} onClick={() => share(p)}>Share</Button>
-                        <Button size="small" variant="secondary" onClick={() => exportProfile(p)}>Export</Button>
-                        <Button size="small" variant="dangerSecondary" onClick={() => persist(profiles.filter(x => x !== p))}>Delete</Button>
-                    </div>
-                ))}
+                    ))}
+                </div>
             </section>
 
-            <div className="dz-prof-row">
-                <Button size="small" variant="secondary" onClick={importFile}>Import file</Button>
-                <Button size="small" variant="secondary" onClick={() => exportProfile(snapshot("Current", Object.keys(GROUPS)))}>Export everything</Button>
-                <span className="dz-grow" />
-                <Button size="small" variant="dangerPrimary" onClick={resetAll}>Reset Terono to defaults</Button>
-            </div>
+            <section className="dz-set-group">
+                <h3 className="dz-set-group-title">Load a shared code</h3>
+                <div className="dz-prof-row">
+                    <input className="dz-input dz-grow" placeholder="Paste a code, like a//$//K//…" value={code} onChange={e => setCode(e.currentTarget.value)} />
+                    <Button size="small" disabled={!badgesReady() || !looksLikeCode(code)} onClick={() => load(true)}>Load & apply</Button>
+                    <Button size="small" variant="secondary" disabled={!badgesReady() || !looksLikeCode(code)} onClick={() => load(false)}>Only add</Button>
+                </div>
+            </section>
+
+            <section className="dz-set-group">
+                <h3 className="dz-set-group-title">Files</h3>
+                <div className="dz-prof-row">
+                    <Button size="small" variant="secondary" onClick={importFile}>Import a file</Button>
+                    <Button size="small" variant="secondary" onClick={() => exportProfile(snapshot("Current", Object.keys(GROUPS)))}>Download everything</Button>
+                    <span className="dz-grow" />
+                    <Button size="small" variant="dangerPrimary" onClick={resetAll}>Reset Terono to defaults</Button>
+                </div>
+            </section>
         </div>
     );
 }
 
 export const PROFILES_CSS = `
+.dz-saves { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.dz-save { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; padding: 14px 16px; border-radius: 12px;
+    background: color-mix(in srgb, var(--dz-text, #f1f2f4) 4%, transparent); border: 1px solid color-mix(in srgb, var(--dz-text, #f1f2f4) 7%, transparent); }
+.dz-save:hover { border-color: color-mix(in srgb, var(--dz-accent, #429cff) 35%, transparent); }
+.dz-save-on { border-color: var(--dz-accent, #429cff) !important; box-shadow: 0 0 0 1px var(--dz-accent, #429cff) inset; }
+.dz-save-tag { margin-left: 8px; padding: 2px 7px; border-radius: 999px; font: 700 10px var(--font-primary, "gg sans", sans-serif); font-style: normal; letter-spacing: .03em;
+    text-transform: uppercase; vertical-align: middle; color: #fff; background: var(--dz-accent, #429cff); }
+.dz-save-text { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 4px; color: var(--text-default, #fff); }
+.dz-save-text b { font-size: 15px; overflow-wrap: anywhere; }
+.dz-save-text span { font-size: 12px; line-height: 1.4; color: var(--text-muted, #aaa); }
+.dz-save-actions { flex: none; display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.dz-icon-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 34px; height: 32px; padding: 0 8px; border-radius: 8px;
+    cursor: pointer; border: 0; color: var(--text-muted, #b5bac1); background: color-mix(in srgb, var(--dz-text, #f1f2f4) 6%, transparent); font: 600 12px var(--font-primary, "gg sans", sans-serif);
+    transition: background 120ms ease, color 120ms ease; }
+.dz-icon-btn:hover:not(:disabled) { color: var(--text-default, #fff); background: color-mix(in srgb, var(--dz-text, #f1f2f4) 12%, transparent); }
+.dz-icon-btn:disabled { opacity: .4; cursor: not-allowed; }
+.dz-icon-btn:focus-visible { outline: 2px solid var(--dz-accent, #429cff); outline-offset: 1px; }
+.dz-icon-btn svg, .dz-icon-btn svg path { color: inherit !important; stroke: currentColor !important; fill: none !important; }
+.dz-icon-danger { color: #f23f43; background: rgb(242 63 67 / 12%); }
+.dz-icon-danger:hover:not(:disabled) { color: #fff; background: #da373c; }
+.dz-icon-confirm { color: #fff; background: #da373c; }
+.dz-prof-filter { height: 30px; width: auto; min-width: 140px; }
+.dz-profiles .dz-prof-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.dz-profiles .dz-prof-head .dz-set-group-title { margin: 0; }
+.dz-profiles .dz-prof-row { gap: 10px; }
 .dz-profiles { display: flex; flex-direction: column; gap: 14px; }
 .dz-prof-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 0 10px; }
 .dz-prof-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 10px; }

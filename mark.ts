@@ -54,17 +54,34 @@ let frame = 0;
 
 function scan() {
     frame = 0;
-    for (const b of document.querySelectorAll<HTMLElement>('[class*="bannerButton_"]:not(.dz-mark)')) decorate(b);
+    // popouts: the round buttons on the banner; the full profile: the buttons in its header
+    for (const b of document.querySelectorAll<HTMLElement>('[class*="bannerButton_"]:not(.dz-mark), [class*="modalHeaderButtons_"] > button')) decorate(b);
+}
+
+// profile popouts and the full profile open in Discord's layer containers: only those are watched (the whole page
+// changes constantly in calls and streams)
+let watched: Element[] = [];
+let recheck = 0;
+
+function watchLayers() {
+    const layers = [...document.querySelectorAll('[class*="layerContainer_"]')];
+    if (layers.length === watched.length && layers.every((l, i) => l === watched[i])) return;
+    observer!.disconnect();
+    watched = layers;
+    for (const l of layers) observer!.observe(l, { childList: true, subtree: true });
+    if (!layers.length) observer!.observe(document.body, { childList: true });
 }
 
 export function startMark() {
     observer = new MutationObserver(() => { if (!frame) frame = requestAnimationFrame(scan); });
-    // profile popouts and the full profile open in Discord's layer containers
-    observer.observe(document.body, { childList: true, subtree: true });
+    watchLayers();
+    recheck = window.setInterval(watchLayers, 5000);
     scan();
 }
 
 export function stopMark() {
+    clearInterval(recheck);
+    watched = [];
     observer?.disconnect();
     observer = null;
     cancelAnimationFrame(frame);
@@ -74,6 +91,8 @@ export function stopMark() {
 }
 
 export const MARK_CSS = `
-.dz-mark { cursor: default !important; }
+.dz-mark { cursor: default !important; display: inline-flex; align-items: center; justify-content: center; }
+/* the full profile's header lays its buttons out right to left: the mark goes to the left of the close button */
+[class*="modalHeaderButtons_"] > .dz-mark { order: 1; flex: none; width: 32px !important; height: 32px !important; min-height: 32px; padding: 0 !important; align-self: center; box-sizing: border-box; }
 .dz-mark img { width: 18px; height: 18px; object-fit: contain; filter: drop-shadow(0 0 3px rgb(255 255 255 / 25%)); }
 `;

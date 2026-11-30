@@ -9,15 +9,17 @@ import { streaming } from "./streammode";
 
 /* ================= ambient mode =================
    The colors of the stream you're watching glow softly around it, like YouTube's ambient mode. Discord's call view
-   itself is left exactly as it is. The glow is a second, tiny video element playing the same stream (Discord gives
-   its video a live MediaStream), blurred and stretched by the GPU. Nothing is copied off the GPU, so it follows the
-   stream frame for frame and costs the stream nothing. (Copying frames into a canvas, as before, pulled every
-   1440p frame back to the CPU and made streams stutter.) Only the big stream in the focused view gets one. */
+   itself is left exactly as it is. The glow is a small canvas that takes a picture of the stream 4 times a second,
+   blurred and stretched by the GPU: a soft glow needs no more, and it leaves the stream's frames to the stream (a
+   second video element redrew the glow at the stream's full frame rate on the viewer's PC). The canvas is big enough
+   for Chromium to keep it on the GPU (smaller ones are drawn by the CPU, which pulled every sampled frame back off
+   the GPU and made streams stutter). */
 
-interface Glow { glow: HTMLVideoElement; video: HTMLVideoElement; host: HTMLElement; ro: ResizeObserver; sync(): void; }
+interface Glow { glow: HTMLCanvasElement; ctx: CanvasRenderingContext2D | null; video: HTMLVideoElement; host: HTMLElement; ro: ResizeObserver; timer: number; }
 const glows = new Map<HTMLVideoElement, Glow>();
-// the glow is decoded tiny and scaled up: its own size barely matters, so keep it cheap
-const GW = 64, GH = 36;
+// the glow box (CSS px, scaled up by the GPU) and the canvas behind it (above Chromium's 256x256 GPU threshold)
+const GW = 64, GH = 36, CW = 384, CH = 216;
+const SAMPLE_MS = 250;
 
 function sizeGlow(g: Glow) {
     const w = g.host.clientWidth, h = g.host.clientHeight;
@@ -28,9 +30,8 @@ function sizeGlow(g: Glow) {
 }
 
 function stopGlow(g: Glow) {
-    for (const e of ["loadstart", "emptied", "play"]) g.video.removeEventListener(e, g.sync);
+    clearInterval(g.timer);
     g.ro.disconnect();
-    g.glow.srcObject = null;
     g.glow.remove();
     g.host.classList.remove("dz-amb-host");
 }
@@ -57,22 +58,20 @@ function syncGlows() {
         host.classList.add("dz-amb-host");
         // the glow is placed relative to the box: give it a position only if Discord didn't
         if (getComputedStyle(host).position === "static") host.style.position = "relative";
-        const glow = Object.assign(document.createElement("video"), { className: "dz-ambient", muted: true, autoplay: true, playsInline: true, disablePictureInPicture: true, width: GW, height: GH });
+        const glow = Object.assign(document.createElement("canvas"), { className: "dz-ambient", width: CW, height: CH });
         glow.setAttribute("aria-hidden", "true");
         host.prepend(glow);
-        const g: Glow = {
-            glow, video: v, host, ro: new ResizeObserver(() => sizeGlow(g)),
-            // Discord swaps the stream object when a stream pauses or restarts: follow it
-            sync: () => {
-                if (glow.srcObject !== v.srcObject) glow.srcObject = v.srcObject;
-                if (glow.srcObject && glow.paused) glow.play().catch(() => { });
-            },
+        const ctx = glow.getContext("2d", { alpha: false, desynchronized: true });
+        const g: Glow = { glow, ctx, video: v, host, ro: new ResizeObserver(() => sizeGlow(g)), timer: 0 };
+        const sample = () => {
+            if (document.hidden || !ctx || v.readyState < 2 || !v.videoWidth) return;
+            try { ctx.drawImage(v, 0, 0, CW, CH); } catch { /* frame not ready */ }
         };
-        for (const e of ["loadstart", "emptied", "play"]) v.addEventListener(e, g.sync);
+        g.timer = window.setInterval(sample, SAMPLE_MS);
         g.ro.observe(host);
         sizeGlow(g);
         glows.set(v, g);
-        g.sync();
+        sample();
     }
 }
 

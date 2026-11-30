@@ -38,7 +38,8 @@ interface Tab { id: string; label: string; section: string; icon: string; groups
 const TABS: Tab[] = [
     { id: "presets", section: "Look", label: "Presets", icon: "M4 5h16v4H4zM4 11h7v8H4zM13 11h7v8h-7z" },
     {
-        id: "colors", section: "Look", label: "Colors", icon: "M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.5 0-.4-.2-.8-.4-1.1-.2-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8Zm-5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm4 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z",
+        id: "appearance", section: "Look", label: "Appearance", icon: "M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.5 0-.4-.2-.8-.4-1.1-.2-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8Zm-5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm4 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z",
+        // colors, fonts, logo and decorations on one page
         groups: [
             { title: "Primary color", keys: ["accentPreset", "accent"] },
             { title: "Text", keys: ["customText", "textColor"] },
@@ -47,6 +48,12 @@ const TABS: Tab[] = [
             { title: "Status & window buttons", keys: ["voice", "close", "minimize", "maximize"] },
             { title: "Unread servers", keys: ["unreadRing", "unreadColor"] },
             { title: "App border", keys: ["appBorder", "borderColor", "borderColor2", "appBorderFile", "appBorderWidth"] },
+            { title: "Font", keys: ["fontPicker", "fontFile"] },
+            { title: "Home logo", keys: ["logoSource", "logoUrl", "logoFile", "logoSize"] },
+            { title: "Icon & loading screens", keys: ["quickIcon", "loadingScreen"] },
+            { title: "Your own pictures for Discord's buttons", keys: ["iconSwaps"] },
+            { title: "Decorations", keys: ["decoTheme", "decoDensity", "decoSpeed", "decoSize", "decoMouse", "decoLights", "decoProps", "decoPiles", "decoColors"] },
+            { title: "Your own particles", keys: ["decoShape", "decoDrawer", "decoImageFile", "decoDirection", "decoRotate", "decoColor"] },
         ],
     },
     {
@@ -58,22 +65,6 @@ const TABS: Tab[] = [
             { title: "Embeds (link previews)", keys: ["embedStyle", "embedColor", "embedColor2", "embedAngle", "embedOpacity"] },
             { title: "Background", keys: ["background", "bgMediaSource", "bgMediaUrl", "bgMediaFile", "bgMediaDim", "bgBase", "bgColor1", "bgColor2"] },
             { title: "Bouncing logo", keys: ["dvd", "dvdFile", "dvdSize", "dvdSpeed"] },
-        ],
-    },
-    {
-        id: "decorations", section: "Look", label: "Decorations", icon: "M12 2l1.8 4.6L18 8l-4.2 1.4L12 14l-1.8-4.6L6 8l4.2-1.4L12 2Zm6 10 1 2.5 2.5 1-2.5 1L18 19l-1-2.5-2.5-1 2.5-1L18 12ZM6 14l.8 2 2 .8-2 .8L6 20l-.8-2.4-2-.8 2-.8L6 14Z",
-        groups: [
-            { title: "Decorations", keys: ["decoTheme", "decoDensity", "decoSpeed", "decoSize", "decoMouse", "decoLights", "decoProps", "decoPiles", "decoColors"] },
-            { title: "Your own particles", keys: ["decoShape", "decoDrawer", "decoImageFile", "decoDirection", "decoRotate", "decoColor"] },
-        ],
-    },
-    {
-        id: "fonts", section: "Look", label: "Font & logo", icon: "M5 4h14v3h-2V6h-4v12h2v2H9v-2h2V6H7v1H5V4Z",
-        groups: [
-            { title: "Font", keys: ["fontPicker", "fontFile"] },
-            { title: "Home logo", keys: ["logoSource", "logoUrl", "logoFile", "logoSize"] },
-            { title: "Icon & loading screens", keys: ["quickIcon", "loadingScreen"] },
-            { title: "Your own pictures for Discord's buttons", keys: ["iconSwaps"] },
         ],
     },
     {
@@ -89,19 +80,19 @@ const TABS: Tab[] = [
             { title: "Right-click menus", keys: ["hiddenMenuItems", "hiddenServerMenu", "hiddenUserMenu"] },
         ],
     },
-    { id: "profile", section: "You", label: "Your profile", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 8c0-3.3 3.6-6 8-6s8 2.7 8 6v1H4v-1Z", groups: [{ keys: ["myLook"] }] },
+    { id: "profile", section: "You", label: "Wardrobe", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 8c0-3.3 3.6-6 8-6s8 2.7 8 6v1H4v-1Z", groups: [{ keys: ["myLook"] }] },
     { id: "badges", section: "You", label: "Badges", icon: "M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.3 7.2 16.9l.9-5.4-3.9-3.8 5.4-.8L12 2Z" },
     {
         id: "people", section: "You", label: "People & avatars", icon: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 19c0-2.8 3.1-5 7-5s7 2.2 7 5v1H2v-1Zm16 1v-1c0-1.5-.6-2.8-1.7-3.9 2.8.3 4.7 1.9 4.7 3.9v1h-3Z",
         groups: [{ keys: ["people"] }, { title: "Names & profile pictures", keys: ["namesEverywhere", "avatarShape"] }],
     },
     {
-        id: "calls", section: "Features", label: "Calls & overlay", icon: "M15 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-2l5 3V5l-5 3Z",
+        id: "calls", section: "Features", label: "Calls & Overlay", icon: "M15 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-2l5 3V5l-5 3Z",
         groups: [
-            { title: "Streams (beta)", keys: ["callAmbient"] },
             { title: "Volume", keys: ["volumeBoost"] },
-            { title: "Sounds", keys: ["sounds"] },
-            { title: "Terono overlay (beta)", keys: ["overlayShow", "overlayKey", "overlayCorner", "overlayCompact", "overlayToasts", "overlayOpacity"] },
+            { title: "Streams", keys: ["callAmbient"] },
+            { title: "Overlay over your games", keys: ["overlayShow", "overlayKey", "overlayCorner", "overlayCompact", "overlayToasts", "overlayOpacity"] },
+            { title: "Your own sounds", keys: ["sounds"] },
         ],
     },
     {
@@ -113,9 +104,9 @@ const TABS: Tab[] = [
         ],
     },
     { id: "plugins", section: "Features", label: "Plugins", icon: "M10 3h4v4h3a2 2 0 0 1 2 2v3h-4v4h4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3h4v-4H3V9a2 2 0 0 1 2-2h5V3Z" },
-    { id: "profiles", section: "Terono", label: "Profiles & sharing", icon: "M6 3h9l4 4v14H6V3Zm8 1v4h4M9 12h7M9 16h7", groups: [{ keys: ["profiles"] }] },
+    { id: "profiles", section: "Terono", label: "Saves", icon: "M6 3h9l4 4v14H6V3Zm8 1v4h4M9 12h7M9 16h7", groups: [{ keys: ["profiles"] }] },
     {
-        id: "system", section: "Terono", label: "System", icon: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm9 4-2.1-.7-.5-1.3 1-2-2.1-2.1-2 1-1.3-.5L12 3h-1l-.7 2.1-1.3.5-2-1L4.9 6.8l1 2-.5 1.3L3 11v2l2.1.7.5 1.3-1 2 2.1 2.1 2-1 1.3.5L11 21h2l.7-2.1 1.3-.5 2 1 2.1-2.1-1-2 .5-1.3L21 13v-1Z",
+        id: "system", section: "Terono", label: "System", icon: "M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.47.47 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.47.47 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58ZM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2Z",
         groups: [
             { title: "Terono", keys: ["teronoOff"] },
             { title: "Troubleshooting", keys: ["debugInfo"] },
