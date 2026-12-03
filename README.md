@@ -122,11 +122,11 @@ Just the look, without the plugin's settings and tools:
 
 ## Discord won't open?
 
-Download **[Terono-Diagnostics.exe](https://github.com/darkzmaj/Terono/releases/latest/download/Terono-Diagnostics.exe)** and double-click it. It tests that Discord really opens, repairs what is broken (damaged settings, missing Terono files, caches, a broken install) **without removing your account, messages or Terono settings**, and writes **Terono-Diagnostics-Report.txt** on your Desktop. If it couldn't fix everything, send that file to darkzmaj ([darkzmaj.eu](https://darkzmaj.eu)). Terono Setup also checks that Discord opens after installing and puts plain Discord back if it doesn't.
+Download **[Terono-Diagnostics.exe](https://github.com/darkzmaj/Terono/releases/latest/download/Terono-Diagnostics.exe)** and double-click it. It tests that Discord really opens, repairs what is broken (damaged settings, missing Terono files, caches, a broken install) **without removing your account, messages or Terono settings**, and writes **Terono-Diagnostics-Report.txt** on your Desktop. If it couldn't fix everything, send that file to darkzmaj ([darkzmaj.com](https://darkzmaj.com)). Terono Setup also checks that Discord opens after installing and puts plain Discord back if it doesn't.
 
 ## Found a bug?
 
-Get help at **[darkzmaj.eu](https://darkzmaj.eu)** (also linked at the top of the Terono settings). In **System → Troubleshooting**, fix what it finds with one click, or **Send report** and give the short code to darkzmaj.
+Get help at **[darkzmaj.com](https://darkzmaj.com)** (also linked at the top of the Terono settings). In **System → Troubleshooting**, fix what it finds with one click, or **Send report** and give the short code to darkzmaj.
 
 ## Privacy
 
