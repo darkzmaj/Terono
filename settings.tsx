@@ -17,6 +17,7 @@ import { IconSwaps } from "./branding";
 import { applyAmbient, smoothStreaming, streamState } from "./call";
 import { tc } from "./classes";
 import { MyLookPanel, PeoplePanel } from "./cosmetics";
+import { fastCss } from "./cssopt";
 import { DECORATION_THEMES, DECORATIONS_CSS, imageToDecoration, ShapeDrawer, startDecorations, stopDecorations } from "./decorations";
 import { DebugInfo } from "./diagnostics";
 import { DdOption, Dropdown } from "./dropdown";
@@ -1437,7 +1438,7 @@ function sheet(name: keyof typeof sheets, css: string) {
         document.head.append(el);
     }
     // written with Discord's class names as Terono knows them; tc() gives the running build's (classes.ts)
-    const out = tc(css);
+    const out = fastCss(tc(css));
     if (el.textContent !== out) el.textContent = out;
 }
 
@@ -1990,8 +1991,11 @@ html[data-dz-plugin][data-dz-unread-ring] .guilds__5e434 .listItem__650eb[data-d
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
-    animation: dz-ring-in 460ms cubic-bezier(.34, 1.7, .5, 1) both, dz-ring-spin 1.1s linear infinite, dz-ring-len 1.1s ease-in-out infinite alternate !important;
-    animation-iteration-count: 1, infinite, infinite !important;
+    /* it spins twice when the server gets new messages, then settles as a full, still ring: animating these two
+       properties forever made the browser restyle and repaint it every frame (240 times a second on a 240 Hz screen),
+       as long as any server was unread, which was most of Terono's lag */
+    animation: dz-ring-in 460ms cubic-bezier(.34, 1.7, .5, 1) both, dz-ring-spin 1.1s linear 2, dz-ring-len 1.1s ease-in-out 2 alternate, dz-ring-full 300ms ease-out 2.2s forwards !important;
+    animation-iteration-count: 1, 2, 2, 1 !important;
     will-change: auto;
 }
 html[data-dz-unread-ring] .guilds__5e434 .listItem__650eb[data-dz-unread][data-dz-shape="round"]::after,
@@ -2004,6 +2008,7 @@ html[data-dz-unread-ring]:is([data-dz-lite], [data-dz-away]) .guilds__5e434 .lis
 }
 @keyframes dz-ring-spin { to { --dz-ring-a: 360deg; } }
 @keyframes dz-ring-len { from { --dz-ring-len: 50deg; } to { --dz-ring-len: 170deg; } }
+@keyframes dz-ring-full { from { --dz-ring-len: 170deg; } to { --dz-ring-len: 360deg; } }
 @keyframes dz-ring-in { from { scale: .7; opacity: 0; } to { scale: 1; opacity: 1; } }`;
 
 /* ---------- ultimate performance mode ----------

@@ -401,7 +401,20 @@ function onKey(e: KeyboardEvent) {
 
 let timer = 0;
 
+// The channel / DM list and the member list hide their sideways scrollbar but can still be scrolled sideways (Discord
+// scrolling an item into view, a trackpad, shift + wheel) when something in them is a few pixels too wide: everything
+// then shifted left and got cut off. They're put straight back; the server list (which scrolls sideways on purpose
+// when it's at the top or bottom) is left alone.
+let sideLists = "";
+function onSideScroll(e: Event) {
+    const t = e.target;
+    if (!(t instanceof HTMLElement) || !t.scrollLeft) return;
+    sideLists ||= tc(".sidebarList__5e434, .membersWrap_c8ffbb, .members_c8ffbb");
+    if (t.closest(sideLists)) t.scrollLeft = 0;
+}
+
 export function startTools() {
+    document.addEventListener("scroll", onSideScroll, { capture: true, passive: true });
     document.addEventListener("pointerdown", onPointer, true);
     document.addEventListener("keydown", onKey, true);
     timer = window.setInterval(ensureButtons, 1000);
@@ -411,6 +424,7 @@ export function startTools() {
 }
 
 export function stopTools() {
+    document.removeEventListener("scroll", onSideScroll, true);
     document.removeEventListener("pointerdown", onPointer, true);
     document.removeEventListener("keydown", onKey, true);
     document.removeEventListener("focusin", onSearchFocus, true);

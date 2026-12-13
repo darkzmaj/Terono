@@ -18,6 +18,7 @@ import { BADGES_CSS, BadgesPanel } from "./badges";
 import { BRANDING_CSS } from "./branding";
 import { tc } from "./classes";
 import { COSMETICS_CSS } from "./cosmetics";
+import { fastCss } from "./cssopt";
 import { DEBUG_CSS } from "./diagnostics";
 import { listedPlugins, PluginHub, Row } from "./hub";
 import { applyPreset, Preset, presetMatches, PRESETS, presetValues } from "./presets";
@@ -360,7 +361,7 @@ function ensureCss() {
     if (css?.isConnected) return;
     css = document.createElement("style");
     css.id = "terono-settings-ui";
-    css.textContent = tc(CSS + SOUNDS_CSS + BADGES_CSS + BRANDING_CSS + USAGE_CSS + COSMETICS_CSS + DEBUG_CSS + PROFILES_CSS + TOOLS_CSS);
+    css.textContent = fastCss(tc(CSS + SOUNDS_CSS + BADGES_CSS + BRANDING_CSS + USAGE_CSS + COSMETICS_CSS + DEBUG_CSS + PROFILES_CSS + TOOLS_CSS));
     document.head.append(css);
 }
 

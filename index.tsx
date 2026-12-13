@@ -16,6 +16,7 @@ import { handleTranslate } from "@plugins/translate/TranslationAccessory";
 import type { TranslationValue } from "@plugins/translate/utils";
 import definePlugin, { PluginNative } from "@utils/types";
 import { Message } from "@vencord/discord-types";
+import { wreq } from "@webpack";
 import { ChannelStore, SelectedChannelStore, useEffect, UserStore } from "@webpack/common";
 
 import { CREATOR_BADGE, VROCA_BADGE } from "./assets";
@@ -25,6 +26,7 @@ import { BULK_CSS, startBulk, stopBulk } from "./bulk";
 import { CALL_CSS, startCall, stopCall } from "./call";
 import { onClassMapChange, startClassMap, stopClassMap, tc } from "./classes";
 import { AVATAR_CSS, bannerHook, COSMETICS_CSS, personMenu, profileHook, startCosmetics, stopCosmetics } from "./cosmetics";
+import { fastCss } from "./cssopt";
 import { recordError, safely, startupTimes } from "./diagnostics";
 import { attachHeader, detachHeader, onHeaderClick } from "./header";
 import { MARK_CSS, startMark, stopMark } from "./mark";
@@ -249,7 +251,8 @@ const vrocaBadge: ProfileBadge = {
 const BADGE_CSS = `
 [data-dz-vroca] {
     border-radius: 50%;
-    animation: dz-vroca-glow 2.4s ease-in-out infinite;
+    /* still: an animated filter repainted it every frame */
+    filter: drop-shadow(0 0 3px rgb(168 85 247 / 80%)) drop-shadow(0 0 1px rgb(217 70 239 / 70%));
 }
 @keyframes dz-vroca-glow {
     0%, 100% { filter: drop-shadow(0 0 2px rgb(168 85 247 / 70%)); }
@@ -329,7 +332,7 @@ async function startFeatures() {
         addProfileBadge(vrocaBadge);
     });
     // the search window, the Blocked list and the person editor can open before the settings screen ever did
-    badgeStyle = Object.assign(document.createElement("style"), { id: "terono-badges", textContent: tc(FEATURE_CSS()) });
+    badgeStyle = Object.assign(document.createElement("style"), { id: "terono-badges", textContent: fastCss(tc(FEATURE_CSS())) });
     document.head.append(badgeStyle);
     safely("menus", () => addGlobalContextMenuPatch(menuPatch));
     safely("personMenu", () => addContextMenuPatch("user-context", personMenu));
@@ -389,19 +392,42 @@ async function migrate() {
 
 const LOCAL_THEME = /^(terono|darkness)\.theme\.css$/i;
 
-const FEATURE_CSS = () => BADGE_CSS + PREVIEW_CSS + SHAPES_CSS + BULK_CSS + CALL_CSS + AVATAR_CSS + TOOLS_CSS + COSMETICS_CSS + STREAM_CSS + MARK_CSS;
+// hidden spoilers: a plain blurred pill that shows nothing. Written with the spoiler's exact class names, looked up in
+// Discord's code: the "class contains" version Chrome had to check against every element (50 ms per chat switch).
+// -webkit-text-fill-color is inherited, so it hides the text inside too without a rule for every child element.
+let spoilerCssCache: string | null = null;
+function spoilerCss() {
+    if (spoilerCssCache !== null) return spoilerCssCache;
+    let content = "", hidden = "";
+    try {
+        // the spoiler's class-name module, found by its text and loaded (it may not have been needed yet)
+        for (const id in wreq.m) {
+            const src = String(wreq.m[id]);
+            if (src.length > 3000 || !src.includes("\"spoilerContainer_") || !src.includes("\"spoilerContent_")) continue;
+            const e = wreq(id as any);
+            if (!e || typeof e !== "object") continue;
+            const vals = Object.values(e).filter(v => typeof v === "string") as string[];
+            const c = vals.find(v => /^spoilerContent_/.test(v)), h = vals.find(v => /^hidden_/.test(v));
+            if (c && h && vals.some(v => /^spoilerContainer_/.test(v))) { content = c.split(" ")[0]; hidden = h.split(" ")[0]; break; }
+        }
+    } catch { /* not loaded yet */ }
+    if (!content) return "";
+    return spoilerCssCache = `.${content}.${hidden} { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; filter: blur(2px); }\n`;
+}
+
+const FEATURE_CSS = () => BADGE_CSS + PREVIEW_CSS + SHAPES_CSS + BULK_CSS + CALL_CSS + AVATAR_CSS + TOOLS_CSS + COSMETICS_CSS + STREAM_CSS + MARK_CSS + spoilerCss();
 
 // the theme as written, with the running Discord's class names (classes.ts)
 function writeTheme() {
     const st = requireStyle(themeStyle);
-    if (st.dom) st.dom.textContent = tc(st.source);
+    if (st.dom) st.dom.textContent = fastCss(tc(st.source));
 }
 
 // Discord's names found for more of Terono's stylesheets (some load later): everything written with them again
 function onClassNames() {
     if (!featuresOn) return;
     writeTheme();
-    if (badgeStyle) badgeStyle.textContent = tc(FEATURE_CSS());
+    if (badgeStyle) badgeStyle.textContent = fastCss(tc(FEATURE_CSS()));
     safely("apply", applyAll);
 }
 
