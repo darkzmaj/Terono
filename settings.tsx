@@ -25,6 +25,7 @@ import { DVD_CSS, startDvd, stopDvd } from "./dvd";
 import { attachHeader } from "./header";
 import { HSL_BOTTOM_CSS, HSL_CSS } from "./hsl";
 import { addTicker, isAway, MOTION_STEP_MS, removeTicker, setPauseWhenUnfocused } from "./motion";
+import { JoinDiscordRow, NewsComposer } from "./news";
 import { syncOverlay } from "./overlay";
 import { ProfilesPanel } from "./profiles";
 import { TeronoSettings } from "./settingsUi";
@@ -627,6 +628,20 @@ export const settings = definePluginSettings({
         type: OptionType.BOOLEAN,
         description: "Count me in the number of Terono users. Sends only a one-way hash of your Discord user ID about once a day, and tells the server you're online while Discord is open. Turn it off and nothing is sent.",
         default: true,
+    },
+    joinDiscord: {
+        type: OptionType.COMPONENT,
+        component: () => <JoinDiscordRow />,
+    },
+    newsNotify: {
+        type: OptionType.BOOLEAN,
+        description: "Terono News: short announcements from darkzmaj (new versions, what's coming), shown as a notification in the corner. Turn it off and you won't see them.",
+        default: true,
+    },
+    newsCompose: {
+        type: OptionType.COMPONENT,
+        component: () => <NewsComposer />,
+        hidden: () => !isOwner(),
     },
     showAsTerono: {
         type: OptionType.BOOLEAN,
@@ -1370,7 +1385,7 @@ export const settings = definePluginSettings({
 
 // readable names in the settings screen (Vencord would otherwise title-case the keys, e.g. "Bg Media Dim")
 const NAMES: Record<string, string> = {
-    taskbarIcon: "Terono icon on the taskbar", avatarShape: "Profile pictures", namesEverywhere: "Name styles everywhere", smoothStream: "Smooth streaming", volumeBoost: "Volume up to 500%", searchTools: "Search tools", autoRead: "Always mark read at the bottom", blockedButton: "Blocked button on the friends page", shareUsage: "Count me as a Terono user", showAsTerono: "Show me in the Terono user list", autoUpdate: "Update automatically", autoUpdateCheck: "Notify about new versions", openKeybind: "Ctrl + 1 shortcut", bulkMode: "Bulk select with Ctrl", overlayShow: "Terono overlay", overlayKey: "Hotkey", overlayOpacity: "Opacity", overlayCorner: "Corner", overlayCompact: "Only who's talking", overlayToasts: "Messages", callAmbient: "Ambient mode", homeDoubleClick: "Double-click Home: read all",
+    taskbarIcon: "Terono icon on the taskbar", avatarShape: "Profile pictures", namesEverywhere: "Name styles everywhere", smoothStream: "Smooth streaming", volumeBoost: "Volume up to 500%", searchTools: "Search tools", autoRead: "Always mark read at the bottom", blockedButton: "Blocked button on the friends page", newsNotify: "Show Terono News", shareUsage: "Count me as a Terono user", showAsTerono: "Show me in the Terono user list", autoUpdate: "Update automatically", autoUpdateCheck: "Notify about new versions", openKeybind: "Ctrl + 1 shortcut", bulkMode: "Bulk select with Ctrl", overlayShow: "Terono overlay", overlayKey: "Hotkey", overlayOpacity: "Opacity", overlayCorner: "Corner", overlayCompact: "Only who's talking", overlayToasts: "Messages", callAmbient: "Ambient mode", homeDoubleClick: "Double-click Home: read all",
     accentPreset: "Color preset", voice: "Voice & online", close: "Close button", minimize: "Minimize button", maximize: "Maximize button",
     cardPreset: "Card colors", cardFill: "Fill", cardColor: "Card color", cardColor2: "Gradient end", cardAngle: "Gradient angle", textColor: "Text color",
     customText: "Custom text color", customIcons: "Custom icon color",

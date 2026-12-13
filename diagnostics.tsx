@@ -239,7 +239,7 @@ export function DebugInfo() {
             </div>
 
             <h3 className="dz-set-group-title">Get help</h3>
-            <p>Still broken? Send your report and give the code to darkzmaj (<a href="https://darkzmaj.eu" target="_blank" rel="noreferrer">darkzmaj.eu</a>): it shows your Terono, Vencord and Discord versions, these checks, your window size and Terono settings. No messages, names or account details.</p>
+            <p>Still broken? Send your report and give the code to darkzmaj (<a href="https://darkzmaj.com" target="_blank" rel="noreferrer">darkzmaj.com</a>): it shows your Terono, Vencord and Discord versions, these checks, your window size and Terono settings. No messages, names or account details.</p>
             <div className="dz-debug-actions">
                 <Button size="small" disabled={busy || !badgesReady()} onClick={async () => {
                     setBusy(true);
@@ -255,7 +255,7 @@ export function DebugInfo() {
                 }}>Send report</Button>
                 <Button size="small" variant="secondary" onClick={async () => {
                     await copyToClipboard("```json\n" + JSON.stringify(await report(), null, 1) + "\n```");
-                    toast("Copied. Send it to darkzmaj (darkzmaj.eu).", "success");
+                    toast("Copied. Send it to darkzmaj (darkzmaj.com).", "success");
                 }}>Copy report</Button>
                 {code && <span className="dz-report-code">Your code: <b>{code}</b></span>}
             </div>

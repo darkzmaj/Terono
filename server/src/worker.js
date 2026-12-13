@@ -28,7 +28,10 @@
 // POST   /share/get          { code }     -> { profile }
 // POST   /report             { report }   a troubleshooting report -> { code } (8 characters, kept 30 days)
 // GET    /report/<code>      the report, readable only by the owner
-// GET    /live               WebSocket: every badge change as it happens, { u: userId, e: entry | null }
+// GET    /news               the latest Terono News (newest first, up to 10)
+// POST   /news               { title, body, link? }  posts Terono News, only the owner; sent live to everyone
+// GET    /live               WebSocket: every badge change as it happens, { u: userId, e: entry | null }, and
+//                             Terono News as it's posted, { t: "news", n: { id, title, body, link, created } }
 
 // official-look badges people may wear; Discord Staff, Partner and Moderator Programs are left out on purpose
 const OFFICIAL = new Set([
@@ -77,6 +80,12 @@ async function route(req, env, url) {
     if (m === "POST" && path === "/hello") return hello(req, env);
     if (m === "GET" && path === "/authorize") return authorize(env, url);
     if (m === "POST" && path === "/seen") return seen(req, env);
+    if (m === "GET" && path === "/news") return newsList(env);
+    if (m === "POST" && path === "/news") {
+        const user = await session(req, env);
+        if (!user) return json({ error: "Not signed in" }, 401);
+        return newsPost(req, env, user);
+    }
     if (m === "GET" && path.startsWith("/member/")) return member(env, path.slice(8));
     if (m === "GET" && path === "/members") {
         const user = await session(req, env);
@@ -203,6 +212,30 @@ async function stats(env, user) {
     const row = await env.DB.prepare("SELECT COUNT(*) AS total, COALESCE(SUM(last > ?), 0) AS day FROM seen").bind(Date.now() - 24 * 3600 * 1000).first();
     const online = await (await env.HUB.get(env.HUB.idFromName("hub")).fetch("https://hub/count")).json();
     return json({ online: online.n, day: row.day, total: row.total });
+}
+
+/* ---------------- Terono News ----------------
+   Short announcements from the owner, shown to everyone with Terono as a notification (they can turn them off). */
+
+async function newsList(env) {
+    const rows = await env.DB.prepare("SELECT id, title, body, link, created FROM news ORDER BY id DESC LIMIT 10").all();
+    return json(rows.results, 200, "public, max-age=30");
+}
+
+async function newsPost(req, env, user) {
+    if (user !== (env.OWNER_ID || OWNER_ID)) return json({ error: "Not allowed" }, 403);
+    const body = await req.json().catch(() => null);
+    const title = typeof body?.title === "string" ? body.title.trim() : "";
+    const text = typeof body?.body === "string" ? body.body.trim() : "";
+    const link = typeof body?.link === "string" ? body.link.trim() : "";
+    if (!title || title.length > 100) return json({ error: "Title must be 1-100 characters" }, 400);
+    if (!text || text.length > 1000) return json({ error: "Text must be 1-1000 characters" }, 400);
+    if (link && (link.length > 300 || !/^https:\/\/[^\s]+$/.test(link))) return json({ error: "The link must be an https:// address" }, 400);
+    const created = Date.now();
+    const res = await env.DB.prepare("INSERT INTO news (title, body, link, created) VALUES (?, ?, ?, ?)").bind(title, text, link || null, created).run();
+    const n = { id: res.meta.last_row_id, title, body: text, link: link || null, created };
+    await env.HUB.get(env.HUB.idFromName("hub")).fetch("https://hub/broadcast", { method: "POST", body: JSON.stringify({ t: "news", n }) });
+    return json(n);
 }
 
 /* ---------------- sign-in ---------------- */

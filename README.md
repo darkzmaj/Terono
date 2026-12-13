@@ -78,6 +78,9 @@ Nothing to do: Terono updates itself in the background when Discord starts and a
 - **Profiles:** save everything or only parts (look, layout, features, or pick sections), switch between them, and **share them as a code** (`a//$//K//…`) anyone can paste.
 - Auto-translate, chat bar and right-click menu cleanup, role count styles, Terono loading screens.
 
+**Terono News**
+- Short announcements from darkzmaj as a notification in the corner (can be turned off), and a one-click **Join the Terono Discord** ([discord.gg/4NF45wy2F2](https://discord.gg/4NF45wy2F2)).
+
 **Reliable**
 - **Troubleshooting** in Terono (System): checks the usual causes one by one with a fix button, repairs caches, and **sends a report as a short code** you give to darkzmaj.
 - **Terono Setup** checks that Discord opens after installing and puts plain Discord back if it doesn't; Discord also starts without Terono if Terono's files go missing. **Terono Diagnostics** repairs the rest ([see below](#discord-wont-open)).

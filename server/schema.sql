@@ -74,6 +74,15 @@ CREATE TABLE IF NOT EXISTS seen (
     last INTEGER NOT NULL
 );
 
+-- Terono News: short announcements from the owner, shown to everyone with Terono (they can turn them off)
+CREATE TABLE IF NOT EXISTS news (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    link TEXT,
+    created INTEGER NOT NULL
+);
+
 -- Terono users by Discord user ID, so other Terono users see the Terono mark on their profile. listed = 1: they allow
 -- the owner to see them in the user list ("Show me in the Terono user list"); 0: only the mark.
 CREATE TABLE IF NOT EXISTS members (

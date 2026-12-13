@@ -21,6 +21,7 @@ import { COSMETICS_CSS } from "./cosmetics";
 import { fastCss } from "./cssopt";
 import { DEBUG_CSS } from "./diagnostics";
 import { listedPlugins, PluginHub, Row } from "./hub";
+import { INVITE, joinDiscord, NEWS_CSS } from "./news";
 import { applyPreset, Preset, presetMatches, PRESETS, presetValues } from "./presets";
 import { startPreview } from "./preview";
 import { PROFILES_CSS } from "./profiles";
@@ -114,6 +115,7 @@ const TABS: Tab[] = [
             { title: "Performance", keys: ["lite", "ultra", "pauseUnfocused"] },
             { title: "Updates", keys: ["autoUpdate", "autoUpdateCheck"] },
             { title: "Taskbar", keys: ["taskbarIcon"] },
+            { title: "Terono News", keys: ["joinDiscord", "newsNotify", "newsCompose"] },
             { title: "Privacy", keys: ["shareUsage", "showAsTerono", "usageCount"] },
         ],
     },
@@ -123,7 +125,7 @@ const SECTIONS = [...new Set(TABS.map(t => t.section))];
 
 let lastTab = "presets";
 
-export const REPORT_URL = "https://darkzmaj.eu";
+export const REPORT_URL = "https://darkzmaj.com";
 
 // only this plugin's settings (a stable array: a new one every render would re-subscribe every render)
 const TERONO_PATHS = ["plugins.Terono.*"] as any[];
@@ -197,8 +199,12 @@ function placeReportLink() {
     const p = document.createElement("p");
     p.className = "dz-set-report";
     p.append("Need help or found a bug? ");
-    const a = Object.assign(document.createElement("a"), { href: REPORT_URL, target: "_blank", rel: "noreferrer", textContent: "darkzmaj.eu" });
-    p.append(a);
+    const a = Object.assign(document.createElement("a"), { href: REPORT_URL, target: "_blank", rel: "noreferrer", textContent: "darkzmaj.com" });
+    p.append(a, " · ");
+    // the Terono Discord, opened right inside Discord
+    const join = Object.assign(document.createElement("a"), { href: `https://discord.gg/${INVITE}`, textContent: "Join the Terono Discord" });
+    join.onclick = e => { e.preventDefault(); joinDiscord(); };
+    p.append(join);
     content.prepend(p);
     return () => p.remove();
 }
@@ -361,7 +367,7 @@ function ensureCss() {
     if (css?.isConnected) return;
     css = document.createElement("style");
     css.id = "terono-settings-ui";
-    css.textContent = fastCss(tc(CSS + SOUNDS_CSS + BADGES_CSS + BRANDING_CSS + USAGE_CSS + COSMETICS_CSS + DEBUG_CSS + PROFILES_CSS + TOOLS_CSS));
+    css.textContent = fastCss(tc(CSS + SOUNDS_CSS + BADGES_CSS + BRANDING_CSS + USAGE_CSS + COSMETICS_CSS + DEBUG_CSS + PROFILES_CSS + TOOLS_CSS + NEWS_CSS));
     document.head.append(css);
 }
 

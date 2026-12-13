@@ -31,6 +31,7 @@ import { recordError, safely, startupTimes } from "./diagnostics";
 import { attachHeader, detachHeader, onHeaderClick } from "./header";
 import { MARK_CSS, startMark, stopMark } from "./mark";
 import { setPauseWhenUnfocused, startMotion, stopMotion } from "./motion";
+import { NEWS_CSS, startNews, stopNews } from "./news";
 import { overlayAction, stopOverlay } from "./overlay";
 import { applyPreset, PRESETS } from "./presets";
 import { cancelPreview, PREVIEW_CSS, restoreUnfinishedPreview } from "./preview";
@@ -325,6 +326,7 @@ async function startFeatures() {
     safely("cosmetics", startCosmetics);
     safely("tools", startTools);
     safely("mark", startMark);
+    safely("news", () => startNews(() => settings.store.newsNotify !== false));
     safely("sounds", () => void applySounds());
     safely("badges", startBadges); // before the creator badge, which then shows first
     safely("creatorBadges", () => {
@@ -352,7 +354,7 @@ function stopFeatures() {
     badgeStyle = null;
     document.removeEventListener("click", onDocClick, true);
     for (const [name, f] of [["header", detachHeader], ["preview", cancelPreview], ["motion", stopMotion], ["branding", stopBranding], ["shapes", stopShapes],
-        ["bulk", stopBulk], ["calls", stopCall], ["streamMode", () => { stopStreamMode(); offStreamMode?.(); }], ["cosmetics", stopCosmetics], ["tools", stopTools], ["mark", stopMark], ["sounds", removeSounds], ["overlay", stopOverlay], ["forgetOverlay", forgetOverlay],
+        ["bulk", stopBulk], ["calls", stopCall], ["streamMode", () => { stopStreamMode(); offStreamMode?.(); }], ["cosmetics", stopCosmetics], ["tools", stopTools], ["mark", stopMark], ["news", stopNews], ["sounds", removeSounds], ["overlay", stopOverlay], ["forgetOverlay", forgetOverlay],
         ["apply", removeAll]] as [string, () => void][]) quietly(name, f);
     disableStyle(themeStyle);
 }
@@ -415,7 +417,7 @@ function spoilerCss() {
     return spoilerCssCache = `.${content}.${hidden} { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; filter: blur(2px); }\n`;
 }
 
-const FEATURE_CSS = () => BADGE_CSS + PREVIEW_CSS + SHAPES_CSS + BULK_CSS + CALL_CSS + AVATAR_CSS + TOOLS_CSS + COSMETICS_CSS + STREAM_CSS + MARK_CSS + spoilerCss();
+const FEATURE_CSS = () => BADGE_CSS + PREVIEW_CSS + SHAPES_CSS + BULK_CSS + CALL_CSS + AVATAR_CSS + TOOLS_CSS + COSMETICS_CSS + STREAM_CSS + MARK_CSS + NEWS_CSS + spoilerCss();
 
 // the theme as written, with the running Discord's class names (classes.ts)
 function writeTheme() {
